@@ -1,0 +1,43 @@
+name: Import v49 artifact
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-v49
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'chore: import v49 via artifact'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and extract source zip
+        env:
+          ZIP_URL: https://aka.doubaocdn.com/s/bDAkYRLUhu
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 "$ZIP_URL" -o /tmp/game.zip
+          unzip -q /tmp/game.zip -d /tmp/extracted
+          cp -a /tmp/extracted/pixel-pet-island/. "$GITHUB_WORKSPACE/"
+          rm -rf /tmp/game.zip /tmp/extracted
+
+      - name: Commit imported files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No file changes"
+          else
+            git commit -m "Release v49: improve front hall sign readability"
+            git push origin HEAD:main
+          fi
