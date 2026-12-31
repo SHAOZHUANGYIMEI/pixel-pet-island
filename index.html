@@ -2838,7 +2838,8 @@ function drawFarm(ctx){
   const frontTreeXs=[30,82,134,186,238,290,342,394,446];
   // 鸡舍后一排：按 Forest 示意图改为分层像素蛋糕树
   backTreeXs.forEach((x,i)=>drawForestCakeTree(ctx,x,108+(i%2?4:0),.78+(i%3)*.04,i));
-  frontTreeXs.forEach((x,i)=>drawRareTree(ctx,x,132+(i%2?5:0),1.12+(i%3)*.05,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
+  // 前排也统一改成 Forest 风格：蛋糕树、糖葫芦树、冰棍树交错变化
+  frontTreeXs.forEach((x,i)=>drawForestFarmTree(ctx,x,132+(i%2?5:0),1.02+(i%3)*.05,i));
   ["#ff6b81","#f5a6d0","#72c7e8","#7bdc87","#ffd85c"].forEach((c,i)=>drawRareFlowerCluster(ctx,38+i*92,146,c));
   // 竹篱笆与四排菜畦
   ctx.strokeStyle="#8a6a42";ctx.lineWidth=3;ctx.lineCap="round";
@@ -7429,6 +7430,41 @@ function drawForestCakeTree(ctx,x,gy,s,variant){
   ctx.fillStyle="#f47d27";ctx.beginPath();ctx.arc(0,-60,3.6,0,7);ctx.fill();
   ctx.fillStyle="#58a856";ctx.fillRect(1,-64,4,2);
   ctx.restore();
+}
+function drawForestTanghuluTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const candies=["#ef5b6f","#f479b0","#63c77b","#f6c945","#9b59b6"];
+  rect(ctx,-2,-24,4,24,"#d8a35f");
+  const balls=[{y:-15,r:8},{y:-25,r:7.4},{y:-35,r:7},{y:-44,r:6.4}];
+  balls.forEach((b,i)=>{
+    const c=candies[(variant+i)%candies.length];
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,b.y,b.r,0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.28)";ctx.beginPath();ctx.arc(-b.r*.3,b.y-b.r*.3,b.r*.28,0,7);ctx.fill();
+    ctx.fillStyle="rgba(60,30,20,.16)";ctx.fillRect(-b.r,b.y+b.r-2,b.r*2,2);
+  });
+  ctx.fillStyle="#58a856";ctx.beginPath();ctx.ellipse(4,-48,3,1.6,.4,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawForestPopsicleTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const pairs=[["#f6c945","#ef7d36"],["#9b59b6","#f479b0"],["#58b368","#63c7e8"],["#f479b0","#f6c945"]][variant%4];
+  rect(ctx,-3,-18,6,18,"#b46a35");
+  ctx.fillStyle=pairs[1];ctx.beginPath();ctx.ellipse(0,-38,10,4,0,0,7);ctx.fill();
+  rect(ctx,-10,-38,20,22,pairs[1]);
+  rect(ctx,-10,-30,20,10,pairs[0]);
+  ctx.fillStyle="rgba(255,255,255,.24)";ctx.fillRect(-7,-36,3,16);
+  ctx.fillStyle="rgba(60,30,20,.18)";ctx.fillRect(-8,-18,16,2);
+  ctx.fillStyle="#58a856";ctx.fillRect(2,-42,4,2);
+  ctx.restore();
+}
+function drawForestFarmTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  const kind=variant%3;
+  if(kind===1) drawForestTanghuluTree(ctx,x,gy,s,variant);
+  else if(kind===2) drawForestPopsicleTree(ctx,x,gy,s,variant);
+  else drawForestCakeTree(ctx,x,gy,s,variant);
 }
 function drawForestFlower(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
