@@ -1,0 +1,27 @@
+name: v59 pine wall height import
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and restore snapshot
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://aka.doubaocdn.com/s/VeZAezYvhQ" -o /tmp/v59-pine-wall.zip
+          unzip -o /tmp/v59-pine-wall.zip index.html -d /tmp
+          sha256sum /tmp/index.html
+          cp /tmp/index.html index.html
+      - name: Commit restored game file
+        run: |
+          set -euo pipefail
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "feat: v59 enlarge welcoming pine to back wall height"
+          fi
+          git push
