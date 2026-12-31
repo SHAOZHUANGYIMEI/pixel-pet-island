@@ -1,6 +1,10 @@
 name: v59 pine wall height import
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/v59-pine-wall-import.yml
 permissions:
   contents: write
 jobs:
