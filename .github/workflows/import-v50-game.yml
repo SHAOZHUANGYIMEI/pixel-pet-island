@@ -1,0 +1,29 @@
+name: Import v50 game snapshot
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download v50 snapshot
+        run: curl -fL -o /tmp/pixel-pet-island-v50.zip https://aka.doubaocdn.com/s/AQTX29QR6o
+
+      - name: Restore index.html
+        run: unzip -o /tmp/pixel-pet-island-v50.zip index.html -d ./
+
+      - name: Commit snapshot
+        run: |
+          git config user.name "SHAOZHUANGYIMEI"
+          git config user.email "334422301+SHAOZHUANGYIMEI@users.noreply.github.com"
+          git add index.html
+          git commit -m "feat: v50 dense forest and welcoming pines"
+          git push
