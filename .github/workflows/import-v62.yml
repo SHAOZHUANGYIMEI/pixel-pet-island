@@ -1,0 +1,37 @@
+name: One-time v62 import
+on:
+  push:
+    paths:
+      - .github/workflows/import-v62.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download v62 index bundle
+        env:
+          ZIP_URL: https://aka.doubaocdn.com/s/zJtGtIMGtz
+        run: |
+          set -e
+          curl -fsSL "$ZIP_URL" -o v62.zip
+          unzip -o v62.zip index.html
+
+      - name: Commit imported index.html
+        run: |
+          set -e
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/SHAOZHUANGYIMEI/pixel-pet-island.git
+          if git diff --quiet -- index.html; then
+            echo "index.html unchanged"
+            exit 0
+          fi
+          git add index.html
+          git commit -m "feat: v62 Lu Xun in Tingyu room"
+          git push origin HEAD:main
