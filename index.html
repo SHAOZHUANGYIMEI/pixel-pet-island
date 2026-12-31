@@ -2836,7 +2836,8 @@ function drawFarm(ctx){
   // 后园珍稀花树：前后两排密植成林，树冠拉高、层叠交错
   const backTreeXs=[12,58,110,162,214,266,318,370,422,462];
   const frontTreeXs=[30,82,134,186,238,290,342,394,446];
-  backTreeXs.forEach((x,i)=>drawRareTree(ctx,x,110+(i%2?4:0),.90+(i%3)*.04,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
+  // 鸡舍后一排：按 Forest 示意图改为分层像素蛋糕树
+  backTreeXs.forEach((x,i)=>drawForestCakeTree(ctx,x,108+(i%2?4:0),.78+(i%3)*.04,i));
   frontTreeXs.forEach((x,i)=>drawRareTree(ctx,x,132+(i%2?5:0),1.12+(i%3)*.05,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
   ["#ff6b81","#f5a6d0","#72c7e8","#7bdc87","#ffd85c"].forEach((c,i)=>drawRareFlowerCluster(ctx,38+i*92,146,c));
   // 竹篱笆与四排菜畦
