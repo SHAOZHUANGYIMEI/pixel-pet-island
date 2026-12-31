@@ -2109,18 +2109,23 @@ function pineNeedlePad(ctx,cx,cy,w,h,seed){
     ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(a)*3,sy+Math.sin(a)*3);ctx.stroke();
   }
 }
-function drawInkNeedleSpray(ctx,x,y,len,seed){
-  // 国画松针：细而疏的放射针脚，不画厚针叶团
+function drawSnowPinePad(ctx,x,y,w,h,seed){
+  // 水墨松针团：深墨针叶垫 + 细针脚 + 顶部薄雪
   ctx.save();ctx.lineCap="round";
-  const n=17;
-  for(let i=0;i<n;i++){
-    const t=i/(n-1)-.5;
-    const a=-Math.PI/2+t*1.18;
-    const l=len*(.60+.40*Math.abs(Math.sin((i+seed)*1.7)));
-    ctx.strokeStyle=i%3?"#27362d":"#53645a";
-    ctx.lineWidth=i%3?.65:.5;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke();
+  const dark="#26352c",mid="#3d4d40";
+  const blobs=[[-w*.28,0,w*.24,h*.72],[0,-2,w*.32,h*.8],[w*.28,0,w*.24,h*.72]];
+  blobs.forEach((b,i)=>{
+    ctx.fillStyle=i%2?mid:dark;
+    ctx.beginPath();ctx.ellipse(x+b[0],y+b[1],b[2],b[3],0,0,7);ctx.fill();
+  });
+  ctx.strokeStyle=dark;ctx.lineWidth=.6;
+  for(let i=0;i<18;i++){
+    const a=Math.PI*.15+(i/17)*Math.PI*.7;
+    const sx=x+Math.cos(a)*w*.38, sy=y+Math.sin(a)*h*.5;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(a)*3,sy+Math.sin(a)*3);ctx.stroke();
   }
+  ctx.fillStyle="rgba(248,250,252,.86)";
+  ctx.beginPath();ctx.ellipse(x,y-h*.18,w*.42,h*.28,0,Math.PI,0);ctx.fill();
   ctx.restore();
 }
 function drawPine(ctx,x,y,s){
@@ -2139,39 +2144,42 @@ function drawPine(ctx,x,y,s){
 function drawWelcomingPine(ctx,x,y,s){
   s=s||1;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  // 国画水墨松：高瘦挺拔主干，细枝疏朗，松针为放射细线
-  ctx.fillStyle="rgba(58,43,33,.92)";
+  // 参考水墨雪景松：弯曲老干、左右平展长枝、墨色针叶团压薄雪
+  ctx.fillStyle="#4a3527";
   ctx.beginPath();
-  ctx.moveTo(-3.1,2);
-  ctx.bezierCurveTo(-2.1,-24,-3.6,-52,-1.2,-86);
-  ctx.lineTo(3.1,-88);
-  ctx.bezierCurveTo(2.1,-52,3.4,-24,3.1,2);
+  ctx.moveTo(-8,2);
+  ctx.bezierCurveTo(-6,-16,-10,-36,-4,-56);
+  ctx.quadraticCurveTo(1,-68,5,-78);
+  ctx.lineTo(10,-76);
+  ctx.bezierCurveTo(6,-52,8,-18,8,2);
   ctx.closePath();ctx.fill();
-  ctx.fillStyle="rgba(105,78,58,.66)";
+  ctx.fillStyle="#75573f";
   ctx.beginPath();
-  ctx.moveTo(-.9,-1);ctx.bezierCurveTo(-1.4,-25,-1.8,-52,-.3,-84);
-  ctx.lineTo(1.2,-85);ctx.bezierCurveTo(1,-52,1.5,-25,1,-1);
+  ctx.moveTo(-3,0);
+  ctx.bezierCurveTo(-2,-18,-5,-38,-1,-54);
+  ctx.quadraticCurveTo(2,-64,4,-72);
+  ctx.lineTo(6,-71);
+  ctx.bezierCurveTo(4,-50,5,-18,5,0);
   ctx.closePath();ctx.fill();
-  ctx.strokeStyle="rgba(38,28,22,.75)";ctx.lineWidth=.8;
-  [[-1.6,-18],[-2.2,-38],[1.8,-30],[-.8,-60],[1.4,-72]].forEach(q=>{
-    ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+.6,q[1]+12);ctx.stroke();
-  });
+  ctx.fillStyle="#2f2118";
+  [[-4,-12],[3,-22],[-3,-34],[2,-46],[-1,-58]].forEach(q=>ctx.fillRect(q[0],q[1],2,3));
   const branches=[
-    {y:-56,tx:-32,ty:-50,len:11},
-    {y:-68,tx:28,ty:-62,len:11},
-    {y:-78,tx:-19,ty:-80,len:10},
-    {y:-84,tx:17,ty:-81,len:10},
-    {y:-90,tx:0,ty:-96,len:10}
+    {from:[-4,-20],to:[-46,-16],pad:[-46,-16,27,10]},
+    {from:[2,-28],to:[44,-24],pad:[44,-24,27,10]},
+    {from:[-2,-40],to:[-30,-38],pad:[-30,-38,21,9]},
+    {from:[2,-46],to:[32,-44],pad:[32,-44,21,9]},
+    {from:[1,-58],to:[8,-60],pad:[8,-60,16,8]}
   ];
   ctx.lineCap="round";
   branches.forEach((b,i)=>{
-    ctx.strokeStyle="rgba(58,38,26,.85)";ctx.lineWidth=i===4?1.1:1.5;
-    ctx.beginPath();ctx.moveTo(0,b.y);ctx.quadraticCurveTo(b.tx*.55,(b.y+b.ty)/2,b.tx,b.ty);ctx.stroke();
-    drawInkNeedleSpray(ctx,b.tx,b.ty,b.len,i);
-    ctx.fillStyle="rgba(255,255,255,.55)";
-    ctx.beginPath();ctx.ellipse(b.tx,b.ty-1,b.len*.62,1.6,0,0,7);ctx.fill();
+    ctx.strokeStyle="#3a281c";ctx.lineWidth=i===4?1.6:2.4;
+    ctx.beginPath();
+    ctx.moveTo(b.from[0],b.from[1]);
+    ctx.quadraticCurveTo((b.from[0]+b.to[0])/2,(b.from[1]+b.to[1])/2-3,b.to[0],b.to[1]);
+    ctx.stroke();
+    drawSnowPinePad(ctx,b.pad[0],b.pad[1],b.pad[2],b.pad[3],i);
   });
-  // 根部淡墨小石与苔
+  // 根部淡墨小石、残雪与苔
   ctx.fillStyle="rgba(105,110,116,.72)";ctx.beginPath();ctx.ellipse(-5,2,10,4,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.62)";ctx.beginPath();ctx.ellipse(-8,0,6,2,0,0,7);ctx.fill();
   ctx.fillStyle="rgba(111,164,95,.72)";ctx.fillRect(-12,0,5,2);ctx.fillRect(3,0,6,2);
@@ -2836,10 +2844,9 @@ function drawFarm(ctx){
   // 后园珍稀花树：前后两排密植成林，树冠拉高、层叠交错
   const backTreeXs=[12,58,110,162,214,266,318,370,422,462];
   const frontTreeXs=[30,82,134,186,238,290,342,394,446];
-  // 鸡舍后一排：按 Forest 示意图改为分层像素蛋糕树
-  backTreeXs.forEach((x,i)=>drawForestCakeTree(ctx,x,108+(i%2?4:0),.78+(i%3)*.04,i));
-  // 前排也统一改成 Forest 风格：蛋糕树、糖葫芦树、冰棍树交错变化
-  frontTreeXs.forEach((x,i)=>drawForestFarmTree(ctx,x,132+(i%2?5:0),1.02+(i%3)*.05,i));
+  // 前后两排都用 Forest 风格，编号 0–18 保证每棵树颜色与树干都不同
+  backTreeXs.forEach((x,i)=>drawForestFarmTree(ctx,x,108+(i%2?4:0),.78+(i%3)*.04,i));
+  frontTreeXs.forEach((x,i)=>drawForestFarmTree(ctx,x,132+(i%2?5:0),1.02+(i%3)*.05,i+10));
   ["#ff6b81","#f5a6d0","#72c7e8","#7bdc87","#ffd85c"].forEach((c,i)=>drawRareFlowerCluster(ctx,38+i*92,146,c));
   // 竹篱笆与四排菜畦
   ctx.strokeStyle="#8a6a42";ctx.lineWidth=3;ctx.lineCap="round";
@@ -7411,34 +7418,71 @@ function pixelCakeTier(ctx,cx,cy,w,h,color){
   ctx.fillRect(cx-w/4,cy+h/2-1,4,2);
   ctx.fillRect(cx+w/4-4,cy+h/2-1,4,2);
 }
+const FOREST_TREE_COLORS=[
+  ["#f6c6d8","#cdeccb","#d9cff0"],["#c7e5f2","#f6e6b8","#f4b6c2"],
+  ["#c9a7a0","#a8b89f","#9fb6c3"],["#c2a08a","#b3a8b5","#d9cfa0"],
+  ["#d99a5b","#9b6a4a","#e0b06a"],["#7d5a45","#b97a45","#c99a6b"],
+  ["#f7d7e2","#bfe3d0","#cdbfe6"],["#a9c9d6","#efd9a6","#f2a7b8"],
+  ["#b9a09a","#95a78d","#8fa6b2"],["#b78f78","#a89aa9","#c8b98f"],
+  ["#c8844f","#8a593c","#d8a866"],["#6f4d3c","#a86c3e","#bd8f5f"],
+  ["#f8e0e8","#cde8df","#e2d7f0"],["#b9dbe8","#f7e6b5","#f7c2cd"],
+  ["#bfa7a2","#a2b399","#a7bcc7"],["#bd9882","#b7abb8","#d8c79b"],
+  ["#cf8f5c","#a06a4a","#e6b877"],["#86614c","#bd7f52","#d0a073"],
+  ["#f4c8d8","#b7dfc0","#d7c8ec"]
+];
+const FOREST_TRUNKS=[
+  {base:"#b46a35",dark:"#6f3a1e",stripe:"diag",width:6},
+  {base:"#d8a35f",dark:"#8a5a2e",stripe:"none",width:5},
+  {base:"#8a6a4f",dark:"#543926",stripe:"diag",width:6},
+  {base:"#c99a6b",dark:"#8a5f3a",stripe:"horiz",width:5},
+  {base:"#7d6250",dark:"#4a3528",stripe:"diag",width:6},
+  {base:"#a97955",dark:"#6a4328",stripe:"horiz",width:5}
+];
+function drawForestTreeTrunk(ctx,style,height,width,variant){
+  ctx.save();
+  const lean=(variant%3-1)*.6;
+  ctx.fillStyle=style.base;
+  ctx.beginPath();
+  ctx.moveTo(-width/2,0);
+  ctx.quadraticCurveTo(-width/2+lean,-height*.5,lean,-height);
+  ctx.lineTo(lean+width/2,-height);
+  ctx.quadraticCurveTo(width/2+lean,-height*.5,width/2,0);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle=style.dark;ctx.lineWidth=1;ctx.stroke();
+  if(style.stripe==="diag"){
+    ctx.beginPath();
+    for(let i=0;i<4;i++){ctx.moveTo(-width/2,-height+i*7);ctx.lineTo(width/2,-height+5+i*7);}
+    ctx.stroke();
+  }else if(style.stripe==="horiz"){
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-width/2,-height+i*8);ctx.lineTo(width/2,-height+i*8);ctx.stroke();}
+  }
+  ctx.restore();
+}
 function drawForestCakeTree(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
-  const palette=[["#9b59b6","#58b368","#f479b0"],["#f6c945","#58b368","#9b59b6"],["#ef7d36","#f479b0","#58b368"],["#58b368","#f6c945","#f479b0"]][variant%4];
-  // 条纹蛋糕树干
-  rect(ctx,-3,-27,6,27,"#b46a35");
-  ctx.strokeStyle="#6f3a1e";ctx.lineWidth=1;
-  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-3,-24+i*7);ctx.lineTo(3,-19+i*7);ctx.stroke();}
-  // 三层像素蛋糕树冠，下宽上窄
-  const tiers=[{w:34,y:-33,h:14,c:palette[0]},{w:27,y:-45,h:12,c:palette[1]},{w:20,y:-55,h:10,c:palette[2]}];
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,27,trunk.width,variant);
+  const tiers=[{w:34,y:-33,h:14,c:pal[0]},{w:27,y:-45,h:12,c:pal[1]},{w:20,y:-55,h:10,c:pal[2]}];
   tiers.forEach(t=>{
     pixelCakeTier(ctx,0,t.y+t.h/2,t.w,t.h,t.c);
     ctx.fillStyle="rgba(255,255,255,.24)";ctx.fillRect(-t.w/2+3,t.y+2,t.w-6,2);
     ctx.fillStyle="rgba(60,35,20,.20)";ctx.fillRect(-t.w/2+2,t.y+t.h-3,t.w-4,2);
   });
-  // 顶部桃子与小绿叶
-  ctx.fillStyle="#f47d27";ctx.beginPath();ctx.arc(0,-60,3.6,0,7);ctx.fill();
+  ctx.fillStyle=pal[1];ctx.beginPath();ctx.arc(0,-60,3.6,0,7);ctx.fill();
   ctx.fillStyle="#58a856";ctx.fillRect(1,-64,4,2);
   ctx.restore();
 }
 function drawForestTanghuluTree(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
-  const candies=["#ef5b6f","#f479b0","#63c77b","#f6c945","#9b59b6"];
-  rect(ctx,-2,-24,4,24,"#d8a35f");
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,24,trunk.width-1,variant);
   const balls=[{y:-15,r:8},{y:-25,r:7.4},{y:-35,r:7},{y:-44,r:6.4}];
   balls.forEach((b,i)=>{
-    const c=candies[(variant+i)%candies.length];
+    const c=pal[i%pal.length];
     ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,b.y,b.r,0,7);ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.28)";ctx.beginPath();ctx.arc(-b.r*.3,b.y-b.r*.3,b.r*.28,0,7);ctx.fill();
     ctx.fillStyle="rgba(60,30,20,.16)";ctx.fillRect(-b.r,b.y+b.r-2,b.r*2,2);
@@ -7449,11 +7493,12 @@ function drawForestTanghuluTree(ctx,x,gy,s,variant){
 function drawForestPopsicleTree(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
-  const pairs=[["#f6c945","#ef7d36"],["#9b59b6","#f479b0"],["#58b368","#63c7e8"],["#f479b0","#f6c945"]][variant%4];
-  rect(ctx,-3,-18,6,18,"#b46a35");
-  ctx.fillStyle=pairs[1];ctx.beginPath();ctx.ellipse(0,-38,10,4,0,0,7);ctx.fill();
-  rect(ctx,-10,-38,20,22,pairs[1]);
-  rect(ctx,-10,-30,20,10,pairs[0]);
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,18,trunk.width,variant);
+  ctx.fillStyle=pal[1];ctx.beginPath();ctx.ellipse(0,-38,10,4,0,0,7);ctx.fill();
+  rect(ctx,-10,-38,20,22,pal[1]);
+  rect(ctx,-10,-30,20,10,pal[0]);
   ctx.fillStyle="rgba(255,255,255,.24)";ctx.fillRect(-7,-36,3,16);
   ctx.fillStyle="rgba(60,30,20,.18)";ctx.fillRect(-8,-18,16,2);
   ctx.fillStyle="#58a856";ctx.fillRect(2,-42,4,2);
@@ -7954,10 +7999,10 @@ const LANDMARKS_RAW=[
     ctx.textAlign="left";
   }}
 ];
-// 第11关纽约之后接加州；东京、英国、非洲、南极、北极依次后移。
-const LANDMARK_ORDER=[0,1,2,3,4,5,6,7,8,9,10,16,11,12,13,14,15,17];
+// 广州排在深圳之后；纽约之后接加州；东京、英国、非洲、南极、北极依次后移。
+const LANDMARK_ORDER=[0,1,2,17,3,4,5,6,7,8,9,10,16,11,12,13,14,15];
 const LANDMARKS=LANDMARK_ORDER.map(i=>LANDMARKS_RAW[i]);
-const LANDMARK_ORDER_VERSION=3;
+const LANDMARK_ORDER_VERSION=4;
 function migrateLandmarkOrderIndex(i,fromVersion){
   const len=LANDMARKS.length;
   i=((Number(i)||0)%len+len)%len;
@@ -7970,6 +8015,11 @@ function migrateLandmarkOrderIndex(i,fromVersion){
   if(ver<3){
     // v32 删除巴西/夏威夷，原第16、17个展示位由南极、北极接续，索引保持 15、16。
     return i;
+  }
+  if(ver<4){
+    // v57：广州从末位移到深圳之后，其余地图依次后移。
+    const map=[0,1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,3];
+    return map[i] ?? i;
   }
   return i;
 }
@@ -7986,7 +8036,7 @@ function drawLandmark(ctx,W,H){
   ctx.translate(-W/2,-gy);
   LANDMARKS[landmarkIndex()].draw(ctx,W,H,gy);
   ctx.restore();
-  if(landmarkIndex()===3) drawChangshaCulturalExtras(ctx,W,H,gy);
+  if(landmarkIndex()===4) drawChangshaCulturalExtras(ctx,W,H,gy);
 }
 function drawStar(ctx,cx,cy,r,fill,stroke){
   ctx.save();ctx.beginPath();
@@ -8599,11 +8649,11 @@ function queueIntroDialog(){
   if(adv.levelStage===2){
     later(()=>sayDialog(petName,"机关笼不是用来救伙伴的，是会突然落下的陷阱！被关住就一起打笼锁。","pet"),1550);
   }
-  if(idx===6){
+  if(idx===7){
     later(()=>sayDialog("埃及长矛守卫","站住！壁画中的阿努比斯正在注视来客，按秩序通过这片神庙！","guard"),1700);
-  }else if(idx===13){
+  }else if(idx===15){
     later(()=>sayDialog("草原酋长","远方的少女，我的珠冠与彩绘属于我的部族。若要前进，就接住我们的护卫试炼。","chief"),1700);
-  }else if(idx===14||idx===0||Math.random()<.5){
+  }else if(idx===16||idx===0||Math.random()<.5){
     later(()=>sayDialog("咕噜原始人","咕噜？咕噜咕噜！（它举着小石棒，像是在发出挑战）","gulu"),1700);
   }
 }
