@@ -2928,7 +2928,7 @@ function drawFarm(ctx){
   // 前后两排都用 Forest 风格，编号 0–18 保证每棵树颜色与树干都不同
   backTreeXs.forEach((x,i)=>drawForestFarmTree(ctx,x,108+(i%2?4:0),.78+(i%3)*.04,i));
   frontTreeXs.forEach((x,i)=>drawForestFarmTree(ctx,x,132+(i%2?5:0),1.02+(i%3)*.05,i+10));
-  ["#ff6b81","#f5a6d0","#72c7e8","#7bdc87","#ffd85c"].forEach((c,i)=>drawRareFlowerCluster(ctx,38+i*92,146,c));
+  ["#ff9fc0","#f5a6d0","#72c7e8","#7bdc87","#c9b8ee"].forEach((c,i)=>drawRareFlowerCluster(ctx,38+i*92,146,c));
   // 竹篱笆与四排菜畦
   ctx.strokeStyle="#8a6a42";ctx.lineWidth=3;ctx.lineCap="round";
   for(let x=18;x<318;x+=24){ctx.beginPath();ctx.moveTo(x,145);ctx.lineTo(x,154);ctx.stroke();}
@@ -3010,6 +3010,41 @@ function drawFrontNameSign(ctx,h,cx){
   });
   ctx.textBaseline="alphabetic";
 }
+function drawSuperheroLK(ctx,x,y){
+  const t=home.time||0;
+  const bob=Math.sin(t*3.2)*1.2;
+  ctx.save();
+  ctx.translate(x,y+bob);
+  // 披风
+  ctx.fillStyle="#d94f5f";
+  ctx.beginPath();
+  ctx.moveTo(-9,-22);ctx.lineTo(-15,-4);ctx.lineTo(-9,0);ctx.lineTo(-4,-4);ctx.closePath();ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(9,-22);ctx.lineTo(15,-4);ctx.lineTo(9,0);ctx.lineTo(4,-4);ctx.closePath();ctx.fill();
+  // 靴子与腿
+  rect(ctx,-6,-8,5,8,"#315a8a");rect(ctx,1,-8,5,8,"#315a8a");
+  rect(ctx,-6,-2,5,2,"#d94f5f");rect(ctx,1,-2,5,2,"#d94f5f");
+  // 战衣与腰带
+  rect(ctx,-7,-22,14,15,"#3f7ec4");
+  rect(ctx,-7,-10,14,3,"#f2c14e");
+  // 手臂
+  ctx.fillStyle="#3f7ec4";
+  ctx.fillRect(-11,-21,4,9);ctx.fillRect(7,-21,4,9);
+  ctx.fillStyle="#f6d0aa";ctx.fillRect(-11,-13,4,3);ctx.fillRect(7,-13,4,3);
+  // 头、长发与面罩
+  ctx.fillStyle="#f6d0aa";ctx.beginPath();ctx.arc(0,-28,6.2,0,7);ctx.fill();
+  ctx.fillStyle="#4a2d1b";ctx.beginPath();ctx.arc(0,-30,6.2,Math.PI,0);ctx.fill();
+  ctx.fillRect(-6,-29,3,7);ctx.fillRect(3,-29,3,7);
+  ctx.fillStyle="#d94f5f";ctx.fillRect(-5,-29,10,2.4);
+  ctx.fillStyle="#263238";ctx.fillRect(-3.2,-28.6,1.8,1.4);ctx.fillRect(1.4,-28.6,1.8,1.4);
+  // 胸口标志与名字
+  ctx.fillStyle="#fff4d8";ctx.font="bold 6px monospace";ctx.textAlign="center";
+  ctx.fillText("LK",0,-13);
+  ctx.fillStyle="rgba(38,70,92,.82)";roundRectFill(ctx,-16,-46,32,12,6);
+  ctx.fillStyle="#fff4d8";ctx.font="bold 8px 'Noto Sans SC'";ctx.textBaseline="middle";
+  ctx.fillText("lk",0,-40);ctx.textBaseline="alphabetic";
+  ctx.restore();
+}
 function drawFrontLane(ctx){
   const W=HOME_W,H=FRONT_WORLD_H;
   rect(ctx,0,0,W,H,"#d4ccbb");
@@ -3040,6 +3075,9 @@ function drawFrontLane(ctx){
     if(i%2===0){ drawBamboo(ctx,28,y,1.05); drawOsmanthus(ctx,452,y+8,.72); }
     else{ drawOsmanthus(ctx,30,y+8,.72); drawBamboo(ctx,452,y,1.05); }
   });
+  // 主干道女超人 NPC：lk
+  drawSuperheroLK(ctx,266,325);
+  home.hot.push({frontInfo:"lk · 女超人",x:246,y:281,w:40,h:44});
   // 两侧厢房：随人物向前走近而渐次浮现
   FRONT_HALLS.forEach(h=>{
     const a=frontReveal(h.y);
@@ -7556,40 +7594,38 @@ function pixelCakeTier(ctx,cx,cy,w,h,color){
   ctx.fillRect(cx+w/4-4,cy+h/2-1,4,2);
 }
 const FOREST_TREE_COLORS=[
-  // 莫兰迪：灰绿、灰粉、燕麦、雾蓝、藕紫
-  ["#a8b8a0","#c9c2b4","#8fa6b2"],["#c9a9a3","#d8c7c0","#b7a8b8"],
-  ["#d8c9a8","#b9b09a","#c7b8a0"],["#a7b6c2","#c3cfd4","#93a6b8"],
-  ["#b7a3b2","#d4c4cf","#a293a8"],
-  // 马卡龙：樱花粉、薄荷、晴空、柠檬、薰衣草、蜜桃
-  ["#f7c8d8","#fde4ec","#e8a9c3"],["#bfe6c9","#e2f4e6","#96d2a8"],
-  ["#bde2f2","#e0f2fa","#8ec8e6"],["#f6e7a8","#fff3cf","#e6cf76"],
-  ["#d6c8ee","#ece4f7","#b8a6d8"],["#ffd3b8","#ffe7d8","#f2a986"],
-  // 美拉德：焦糖、可可、栗棕、蜂蜜、核桃、奶茶、琥珀、奶咖
-  ["#d89a58","#ecc086","#a96a35"],["#8a5f46","#b9875f","#6a432f"],
-  ["#a96a42","#d09868","#7a4528"],["#e6b85a","#f2d68f","#b98635"],
-  ["#7d6250","#ad8365","#564034"],["#c9a982","#e2c9a6","#9c7650"],
-  ["#cf8f4c","#e8b878","#965f35"],["#ead8c2","#f6ecdc","#c9ad8a"]
+  // 主打活泼 pastel：浅粉、浅绿、淡绿、浅蓝、奶蓝、冰蓝、浅紫
+  ["#f8c8d8","#ffe4ec","#ef9fbe"],["#bfe6c9","#e2f4e6","#8fcf9f"],
+  ["#d7efd2","#f0f9e8","#a8d89a"],["#bde2f2","#e0f2fa","#8ec8e6"],
+  ["#cfe4f5","#edf6ff","#a9cfe8"],["#cdeff7","#effbff","#9bdce8"],
+  ["#d6c8ee","#ece4f7","#b8a6d8"],["#ffd6e8","#fff0f5","#f2a9c9"],
+  ["#c8eedf","#ecfbf3","#9adcb8"],["#dcf3e2","#f4fbf0","#b6dcc0"],
+  ["#c5e6f8","#eef7ff","#9fcfee"],["#d7e8f7","#f3f9ff","#b4cfe8"],
+  ["#c6eff4","#f0fbfd","#9adce0"],["#e2d7f2","#f3eef9","#c2b0e0"],
+  ["#ffd9dc","#fff0f0","#f2b0b5"],["#cfe8c2","#ecf6df","#a5cf91"],
+  ["#c2e9ec","#effafa","#94cfd6"],["#cfd3f2","#f0f1fb","#a9afe0"],
+  ["#f9d2df","#ffeef4","#eda6c0"]
 ];
 const FOREST_TRUNKS=[
-  {base:"#7a4f30",dark:"#4a2c18",stripe:"diag",width:6,lean:0,shape:"single"},
-  {base:"#a9703f",dark:"#6a3f20",stripe:"none",width:5,lean:1,shape:"fork"},
-  {base:"#6b503e",dark:"#3f2d22",stripe:"horiz",width:6,lean:-1,shape:"curve"},
-  {base:"#8a6a4f",dark:"#543926",stripe:"diag",width:5,lean:0,shape:"double"},
-  {base:"#5f4634",dark:"#362419",stripe:"horiz",width:6,lean:2,shape:"lean"},
-  {base:"#9c6f45",dark:"#6a4328",stripe:"diag",width:5,lean:-2,shape:"twist"},
-  {base:"#7d6250",dark:"#4a3528",stripe:"none",width:6,lean:0,shape:"root"},
-  {base:"#b47a45",dark:"#7a4a25",stripe:"horiz",width:5,lean:1,shape:"fork"},
-  {base:"#6f5a45",dark:"#3f3024",stripe:"diag",width:6,lean:-1,shape:"single"},
-  {base:"#8a6a52",dark:"#594030",stripe:"none",width:5,lean:2,shape:"curve"},
-  {base:"#5f4f3a",dark:"#382d1e",stripe:"diag",width:6,lean:0,shape:"double"},
-  {base:"#a97955",dark:"#6a4328",stripe:"horiz",width:5,lean:-1,shape:"root"},
-  {base:"#7d5a42",dark:"#4a3024",stripe:"diag",width:6,lean:1,shape:"twist"},
-  {base:"#96683f",dark:"#5f3d22",stripe:"none",width:5,lean:-2,shape:"fork"},
-  {base:"#6b4a32",dark:"#3f2818",stripe:"horiz",width:6,lean:0,shape:"curve"},
-  {base:"#8a6a4f",dark:"#543926",stripe:"diag",width:5,lean:1,shape:"double"},
-  {base:"#5f4634",dark:"#362419",stripe:"none",width:6,lean:-1,shape:"root"},
-  {base:"#a9703f",dark:"#6a3f20",stripe:"horiz",width:5,lean:2,shape:"single"},
-  {base:"#7d6250",dark:"#4a3528",stripe:"diag",width:6,lean:0,shape:"fork"}
+  {base:"#b98a62",dark:"#7a4f30",stripe:"diag",width:6,lean:0,shape:"single"},
+  {base:"#c99a6f",dark:"#8a5a38",stripe:"none",width:5,lean:1,shape:"fork"},
+  {base:"#a97a55",dark:"#6a452f",stripe:"horiz",width:6,lean:-1,shape:"curve"},
+  {base:"#c09470",dark:"#7a5238",stripe:"diag",width:5,lean:0,shape:"double"},
+  {base:"#b58a68",dark:"#6a452f",stripe:"horiz",width:6,lean:2,shape:"lean"},
+  {base:"#c79a72",dark:"#7a5238",stripe:"diag",width:5,lean:-2,shape:"twist"},
+  {base:"#a87858",dark:"#6a452f",stripe:"none",width:6,lean:0,shape:"root"},
+  {base:"#d0a878",dark:"#8a5a38",stripe:"horiz",width:5,lean:1,shape:"fork"},
+  {base:"#b08060",dark:"#7a5238",stripe:"diag",width:6,lean:-1,shape:"single"},
+  {base:"#c79a72",dark:"#8a5a38",stripe:"none",width:5,lean:2,shape:"curve"},
+  {base:"#a87a5e",dark:"#6a452f",stripe:"diag",width:6,lean:0,shape:"double"},
+  {base:"#bd8f68",dark:"#7a5238",stripe:"horiz",width:5,lean:-1,shape:"root"},
+  {base:"#b0845f",dark:"#6a452f",stripe:"diag",width:6,lean:1,shape:"twist"},
+  {base:"#c79a6f",dark:"#8a5a38",stripe:"none",width:5,lean:-2,shape:"fork"},
+  {base:"#a97a58",dark:"#6a452f",stripe:"horiz",width:6,lean:0,shape:"curve"},
+  {base:"#b98866",dark:"#7a5238",stripe:"diag",width:5,lean:1,shape:"double"},
+  {base:"#a87456",dark:"#6a452f",stripe:"none",width:6,lean:-1,shape:"root"},
+  {base:"#c99a70",dark:"#8a5a38",stripe:"horiz",width:5,lean:2,shape:"single"},
+  {base:"#b58a68",dark:"#7a5238",stripe:"diag",width:6,lean:0,shape:"fork"}
 ];
 function drawForestTreeTrunk(ctx,style,height,width,variant){
   ctx.save();
@@ -7660,10 +7696,10 @@ function drawForestCakeTree(ctx,x,gy,s,variant){
   tiers.forEach(t=>{
     pixelCakeTier(ctx,0,t.y+t.h/2,t.w,t.h,t.c);
     ctx.fillStyle="rgba(255,255,255,.24)";ctx.fillRect(-t.w/2+3,t.y+2,t.w-6,2);
-    ctx.fillStyle="rgba(60,35,20,.20)";ctx.fillRect(-t.w/2+2,t.y+t.h-3,t.w-4,2);
+    ctx.fillStyle="rgba(95,110,125,.14)";ctx.fillRect(-t.w/2+2,t.y+t.h-3,t.w-4,2);
   });
   ctx.fillStyle=pal[1];ctx.beginPath();ctx.arc(0,-60,3.6,0,7);ctx.fill();
-  ctx.fillStyle="#58a856";ctx.fillRect(1,-64,4,2);
+  ctx.fillStyle="#9adcb8";ctx.fillRect(1,-64,4,2);
   ctx.restore();
 }
 function drawForestTanghuluTree(ctx,x,gy,s,variant){
@@ -7677,9 +7713,9 @@ function drawForestTanghuluTree(ctx,x,gy,s,variant){
     const c=pal[i%pal.length];
     ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,b.y,b.r,0,7);ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.28)";ctx.beginPath();ctx.arc(-b.r*.3,b.y-b.r*.3,b.r*.28,0,7);ctx.fill();
-    ctx.fillStyle="rgba(60,30,20,.16)";ctx.fillRect(-b.r,b.y+b.r-2,b.r*2,2);
+    ctx.fillStyle="rgba(95,110,125,.12)";ctx.fillRect(-b.r,b.y+b.r-2,b.r*2,2);
   });
-  ctx.fillStyle="#58a856";ctx.beginPath();ctx.ellipse(4,-48,3,1.6,.4,0,7);ctx.fill();
+  ctx.fillStyle="#9adcb8";ctx.beginPath();ctx.ellipse(4,-48,3,1.6,.4,0,7);ctx.fill();
   ctx.restore();
 }
 function drawForestPopsicleTree(ctx,x,gy,s,variant){
@@ -7692,8 +7728,8 @@ function drawForestPopsicleTree(ctx,x,gy,s,variant){
   rect(ctx,-10,-38,20,22,pal[1]);
   rect(ctx,-10,-30,20,10,pal[0]);
   ctx.fillStyle="rgba(255,255,255,.24)";ctx.fillRect(-7,-36,3,16);
-  ctx.fillStyle="rgba(60,30,20,.18)";ctx.fillRect(-8,-18,16,2);
-  ctx.fillStyle="#58a856";ctx.fillRect(2,-42,4,2);
+  ctx.fillStyle="rgba(95,110,125,.12)";ctx.fillRect(-8,-18,16,2);
+  ctx.fillStyle="#9adcb8";ctx.fillRect(2,-42,4,2);
   ctx.restore();
 }
 function drawForestCloudTree(ctx,x,gy,s,variant){
