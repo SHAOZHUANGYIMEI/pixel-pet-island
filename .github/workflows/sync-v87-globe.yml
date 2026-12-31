@@ -1,0 +1,39 @@
+name: sync-v87-globe-once
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-v87-globe.yml
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified game file
+        env:
+          DOWNLOAD_URL: "https://aka.doubaocdn.com/s/W5HM9dtef8"
+          EXPECTED_SHA256: "fcc6927bdf860c4342742a49a4be830991708a5280c8832a83e22f811e4226f8"
+          EXPECTED_SIZE: "2578495"
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 --connect-timeout 20 -o index.html "$DOWNLOAD_URL"
+          ACTUAL_SHA256=$(sha256sum index.html | awk '{print $1}')
+          ACTUAL_SIZE=$(stat -c%s index.html)
+          test "$ACTUAL_SHA256" = "$EXPECTED_SHA256"
+          test "$ACTUAL_SIZE" = "$EXPECTED_SIZE"
+          head -c 15 index.html | grep -q '<!DOCTYPE html>'
+      - name: Commit synced file
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "index.html already up to date"
+          else
+            git commit -m "feat: sync v87 galaxy pixel globe"
+            git push origin HEAD:main
+          fi
