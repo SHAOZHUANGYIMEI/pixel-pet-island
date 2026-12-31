@@ -1514,7 +1514,7 @@ const HOME_W=480, HOME_H=220, HOME_GY=202;
 const PAGES=[{id:"front",name:"前院"},{id:"main",name:"后院"},{id:"east",name:"东跨院"},{id:"west",name:"西跨院"},{id:"farm",name:"开心农场"}];
 const POND_RECT={east:{x:270,y:181,w:172,h:31},west:{x:224,y:176,w:244,h:42}};
 const WATER_CARE_SCENES={main:"假山池水",east:"东院池塘",west:"西院水潭"};
-const ROOM_IDS=["hall","bedroom","kitchen","study","tea","guest"];
+const ROOM_IDS=["hall","bedroom","kitchen","study","tea","guest","treehouse"];
 let pageIndex=0;
 let homeScene="front";     // 当前场景：院落页 id 或房间 id
 let homeReturn="main";     // 从房间返回的院落页
@@ -2200,40 +2200,70 @@ function drawWelcomingPine(ctx,x,y,s){
     drawWelcomingPineFallback(ctx,x,y,s);
   }
 }
+function drawBigLushTree(ctx,x,baseY,s){
+  s=s||1;
+  ctx.save();ctx.translate(x,baseY);ctx.scale(s,s);
+  ctx.fillStyle="rgba(54,75,48,.16)";ctx.beginPath();ctx.ellipse(2,3,30,6,0,0,7);ctx.fill();
+  // 粗弯主干与枝桠
+  ctx.strokeStyle="#6b4527";ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.lineWidth=12;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-5,-40,2,-80);ctx.stroke();
+  ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(0,-46);ctx.lineTo(-24,-64);ctx.moveTo(2,-50);ctx.lineTo(26,-68);ctx.stroke();
+  ctx.strokeStyle="#4a2c18";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-5,-40,2,-80);ctx.stroke();
+  // 蓬蓬树冠：多层软圆团
+  const blobs=[[0,-92,34,"#4f7d46"],[-23,-82,20,"#6b9a58"],[23,-82,20,"#6b9a58"],[-12,-110,18,"#5c8f4f"],[12,-110,18,"#5c8f4f"],[-31,-96,15,"#3f6b3c"],[31,-96,15,"#3f6b3c"],[0,-72,18,"#6b9a58"]];
+  blobs.forEach(b=>{ctx.fillStyle=b[3];ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  ctx.fillStyle="rgba(210,235,170,.34)";
+  [[-10,-100,10],[12,-86,8],[-18,-84,7]].forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  ctx.restore();
+}
 function drawMiniTreehouse(ctx,x,y,s){
   s=s||1;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  // 树台木栈道
-  rect(ctx,-29,-18,58,8,"#c99a63");
-  rect(ctx,-29,-18,58,2,"#e7bd82");
-  // 栏杆
-  ctx.strokeStyle="#8a5a35";ctx.lineWidth=1.6;ctx.lineCap="round";
-  [-26,-12,2,16,27].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-30);ctx.lineTo(dx,-18);ctx.stroke();});
-  ctx.beginPath();ctx.moveTo(-28,-29);ctx.lineTo(28,-29);ctx.stroke();
-  // 屋身白墙木骨
-  rect(ctx,-21,-45,42,27,"#f7ead6");
-  ctx.strokeStyle="#8a5a35";ctx.lineWidth=1.5;
-  [-21,0,21].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-45);ctx.lineTo(dx,-18);ctx.stroke();});
-  // 主坡屋顶与右侧小阁楼
-  ctx.fillStyle="#b85a32";
-  ctx.beginPath();ctx.moveTo(-26,-43);ctx.lineTo(0,-62);ctx.lineTo(26,-43);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#8f3f24";
-  ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(26,-43);ctx.lineTo(20,-43);ctx.lineTo(-2,-59);ctx.closePath();ctx.fill();
-  rect(ctx,9,-55,15,13,"#f7ead6");
-  ctx.fillStyle="#b85a32";
-  ctx.beginPath();ctx.moveTo(7,-55);ctx.lineTo(16,-64);ctx.lineTo(25,-55);ctx.closePath();ctx.fill();
-  // 暖黄圆窗、方窗与木门
-  ctx.fillStyle="#ffd66b";ctx.beginPath();ctx.arc(-10,-35,5,0,7);ctx.fill();
-  ctx.strokeStyle="#8a5a35";ctx.lineWidth=1;ctx.stroke();
-  rect(ctx,3,-34,8,10,"#ffd66b");
-  rect(ctx,-4,-30,9,12,"#8a5a35");
-  // 花箱
-  rect(ctx,-18,-23,10,5,"#7a4f30");
-  ctx.fillStyle="#f28ba8";ctx.fillRect(-17,-25,3,3);ctx.fillRect(-12,-25,3,3);
+  // 木阳台栈道
+  rect(ctx,-30,-17,60,8,"#8a5a35");
+  rect(ctx,-30,-17,60,2,"#b98254");
+  ctx.strokeStyle="#5f3a22";ctx.lineWidth=1.5;ctx.lineCap="round";
+  [-27,-13,1,15,27].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-30);ctx.lineTo(dx,-17);ctx.stroke();});
+  ctx.beginPath();ctx.moveTo(-29,-29);ctx.lineTo(29,-29);ctx.stroke();
+  // 古风木构屋身
+  rect(ctx,-22,-44,44,27,"#7a5234");
+  ctx.strokeStyle="#4a2c18";ctx.lineWidth=1.6;
+  [-22,0,22].forEach(dx=>{ctx.beginPath();ctx.moveTo(dx,-44);ctx.lineTo(dx,-17);ctx.stroke();});
+  // 黛瓦歇山顶与翘角
+  ctx.fillStyle="#30363e";
+  ctx.beginPath();
+  ctx.moveTo(-31,-42);ctx.lineTo(-11,-63);ctx.lineTo(11,-63);ctx.lineTo(31,-42);
+  ctx.quadraticCurveTo(24,-46,18,-42);ctx.lineTo(-18,-42);ctx.quadraticCurveTo(-24,-46,-31,-42);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="#1b1f24";
+  ctx.beginPath();ctx.moveTo(-26,-42);ctx.lineTo(0,-58);ctx.lineTo(26,-42);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#11141a";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(-11,-63);ctx.lineTo(11,-63);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-63);ctx.lineTo(0,-68);ctx.stroke();
+  // 瓦当排沟
+  ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=.8;
+  for(let i=-20;i<=20;i+=8){ctx.beginPath();ctx.moveTo(i,-44);ctx.lineTo(i*.45,-59);ctx.stroke();}
+  // 木格窗与木门
+  rect(ctx,-16,-36,13,13,"#ffd66b");
+  ctx.strokeStyle="#4a2c18";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-9.5,-36);ctx.lineTo(-9.5,-23);ctx.moveTo(-16,-29.5);ctx.lineTo(-3,-29.5);ctx.stroke();
+  rect(ctx,5,-33,11,16,"#4a2c18");
+  ctx.fillStyle="#ffd66b";ctx.beginPath();ctx.arc(13,-25,1.4,0,7);ctx.fill();
+  // 檐下红灯笼
+  ctx.fillStyle="#b92c22";ctx.beginPath();ctx.ellipse(-27,-36,4,5.4,0,0,7);ctx.fill();
+  ctx.fillStyle="#f2c84b";ctx.fillRect(-28,-41,2,2);ctx.fillRect(-28,-31,2,2);
+  // 木匾
+  rect(ctx,-9,-20,18,8,"#5a3520");
+  ctx.fillStyle="#ffe9b5";ctx.font="bold 7px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("树屋",0,-16);
+  ctx.textBaseline="alphabetic";
   // 斜梯
-  ctx.strokeStyle="#9a6a3d";ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.moveTo(24,-18);ctx.lineTo(31,0);ctx.moveTo(30,-18);ctx.lineTo(37,0);ctx.stroke();
-  for(let i=0;i<4;i++){const yy=-14+i*4;ctx.beginPath();ctx.moveTo(25+i*1.7,yy);ctx.lineTo(31+i*1.7,yy);ctx.stroke();}
+  ctx.strokeStyle="#7a4f30";ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(24,-17);ctx.lineTo(31,0);ctx.moveTo(30,-17);ctx.lineTo(37,0);ctx.stroke();
+  for(let i=0;i<4;i++){const yy=-13+i*4;ctx.beginPath();ctx.moveTo(25+i*1.7,yy);ctx.lineTo(31+i*1.7,yy);ctx.stroke();}
   ctx.restore();
 }
 
@@ -3049,14 +3079,14 @@ function drawCourt(ctx,id){
   }
   drawCourtBase(ctx,id);
   if(id==="main"){
-    drawOsmanthus(ctx,84,169,2.22);drawGinkgo(ctx,402,169,2.24);
+    drawOsmanthus(ctx,84,169,2.22);drawBigLushTree(ctx,390,184,1.12);
     drawWelcomingPine(ctx,66,156,1.05);drawPlum(ctx,40,154,2.22);drawBamboo(ctx,438,154,1.92);
     drawHall(ctx,244,170,272,72,"hall","正 殿",true);
     drawRockery(ctx,68,178,.84,0);
-    drawOrchid(ctx,414,171,4.75);
-    drawMiniTreehouse(ctx,382,124,.62);
+    drawOrchid(ctx,430,171,2.7);
+    drawMiniTreehouse(ctx,386,114,.74);
     drawWelcomingPine(ctx,458,183,1.05);
-    home.hot.push({treehouse:true,x:352,y:82,w:64,h:46,frontInfo:"迷你秋日树屋，挂在后院银杏树上。"});
+    home.hot.push({treehouse:true,x:350,y:76,w:68,h:46,frontInfo:"古风树屋，建在后院参天蓬蓬树上。"});
     drawHenFamily(ctx,"main");
   }else if(id==="east"){
     drawWillow(ctx,232,181,2.05);
@@ -3953,8 +3983,49 @@ const ROOM_CFG={
   kitchen:{name:"膳房",wall:"#f3e6cf",floor:"#9c6b43",furn:["stove","fridge","table","plant"]},
   study:{name:"西书房",wall:"#e8e2d2",floor:"#a87a4e",furn:["shelf","desk","plant","window","lantern"]},
   tea:{name:"茶房",wall:"#efe4cf",floor:"#a87548",furn:["window","lantern"]},
-  guest:{name:"客房",wall:"#ece1d2",floor:"#b38355",furn:["window","lantern"]}
+  guest:{name:"客房",wall:"#ece1d2",floor:"#b38355",furn:["window","lantern"]},
+  treehouse:{name:"古风树屋",wall:"#7a5234",floor:"#6b4527",furn:[]}
 };
+function drawTreehouseInterior(ctx){
+  // 木墙板
+  rect(ctx,0,0,HOME_W,132,"#7a5234");
+  ctx.strokeStyle="rgba(58,36,21,.35)";ctx.lineWidth=1;
+  for(let x=24;x<HOME_W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,132);ctx.stroke();}
+  // 两扇木格窗，窗外是蓬蓬树冠
+  const winL=[56,34,92,62], winR=[332,34,92,62];
+  [winL,winR].forEach(w=>{
+    ctx.fillStyle="#dfeedd";ctx.fillRect(w[0],w[1],w[2],w[3]);
+    ctx.fillStyle="#6b9a58";
+    ctx.beginPath();ctx.arc(w[0]+22,w[1]+30,18,0,7);ctx.arc(w[0]+66,w[1]+26,16,0,7);ctx.fill();
+    ctx.fillStyle="#4f7d46";
+    ctx.beginPath();ctx.arc(w[0]+46,w[1]+42,17,0,7);ctx.fill();
+    ctx.fillStyle="#86b06a";
+    ctx.beginPath();ctx.arc(w[0]+30,w[1]+18,10,0,7);ctx.arc(w[0]+62,w[1]+44,9,0,7);ctx.fill();
+    ctx.strokeStyle="#4a2c18";ctx.lineWidth=4;
+    ctx.strokeRect(w[0],w[1],w[2],w[3]);
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(w[0]+w[2]/2,w[1]);ctx.lineTo(w[0]+w[2]/2,w[1]+w[3]);
+    ctx.moveTo(w[0],w[1]+w[3]/2);ctx.lineTo(w[0]+w[2],w[1]+w[3]/2);
+    ctx.stroke();
+  });
+  // 中堂挂轴
+  rect(ctx,210,44,60,46,"#f6ecd8");
+  ctx.strokeStyle="#4a2c18";ctx.lineWidth=2;ctx.strokeRect(210,44,60,46);
+  ctx.strokeStyle="#3f2d1e";ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(226,80);ctx.quadraticCurveTo(238,62,254,50);ctx.stroke();
+  ctx.fillStyle="#4f7d46";
+  [[232,70],[246,56],[252,66]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fill();});
+  // 低桌与蒲团
+  rect(ctx,188,132,104,16,"#6b4527");
+  rect(ctx,188,132,104,4,"#8a5a35");
+  rect(ctx,96,136,54,16,"#b98254");rect(ctx,330,136,54,16,"#b98254");
+  ctx.fillStyle="#8a5a3e";ctx.beginPath();ctx.ellipse(240,128,12,7,0,0,7);ctx.fill();
+  ctx.fillStyle="#f2d15c";ctx.beginPath();ctx.arc(228,132,3,0,7);ctx.arc(252,132,3,0,7);ctx.fill();
+  // 檐下灯笼
+  rect(ctx,28,18,16,24,"#b92c22");rect(ctx,32,14,8,5,"#23232b");
+  rect(ctx,436,18,16,24,"#b92c22");rect(ctx,440,14,8,5,"#23232b");
+}
 function drawRoom(ctx,id){
   const cfg=ROOM_CFG[id]||ROOM_CFG.hall;
   const hall=id==="hall";
@@ -3974,13 +4045,15 @@ function drawRoom(ctx,id){
   ctx.fillText("出门",240,100);
   // 家具
   const f=cfg.furn||[];
-  const special=id==="tea"||id==="guest";
+  const special=id==="tea"||id==="guest"||id==="treehouse";
   if(id==="tea"){
     drawTeaSet(ctx,88,143,0);
     drawTeaSet(ctx,306,143,1);
     drawPot(ctx,184,132);drawPot(ctx,274,132);
   }else if(id==="guest"){
     drawGuestRoomInterior(ctx);
+  }else if(id==="treehouse"){
+    drawTreehouseInterior(ctx);
   }else if(hall){
     drawHallInterior(ctx);
   }
@@ -5364,7 +5437,7 @@ function activateHomeHot(h,pt){
   if(h.eggBasket){ collectEggBasket(); return; }
   if(typeof h.cropRow==="number"){ interactCropRow(h.cropRow); return; }
   if(h.coop){ openCoopPanel(); return; }
-  if(h.treehouse){ showTip(h.frontInfo||"迷你秋日树屋，挂在后院银杏树上。"); spawnHomeFx("pet"); return; }
+  if(h.treehouse){ enterScene("treehouse","main"); return; }
   if(h.frontInfo){
     if(h.frontY){ home.frontY=h.frontY; home.player.tx=240; home.player.ty=h.frontY; }
     showTip(h.frontInfo); spawnHomeFx("pet"); return;
@@ -5491,6 +5564,7 @@ let MAP_PLACES=buildHomeMapPlaces();
 function homeMapActive(p){
   if(p.frontInfo) return false;
   if(p.coop) return homeScene==="farm";
+  if(p.treehouse) return homeScene==="treehouse"||homeScene==="main";
   if(p.room) return homeScene===p.room;
   return !ROOM_IDS.includes(homeScene) && homeScene===p.page && !p.frontY;
 }
@@ -5799,8 +5873,7 @@ function goHomeMapPlace(p){
   if(p.treehouse){
     const pi=PAGES.findIndex(x=>x.id==="main");
     if(pi>=0){pageIndex=pi;homeScene="main";homeZone="main";}
-    enterScene("main"); closeMap();
-    showTip("迷你秋日树屋，挂在后院银杏树上。");
+    enterScene("treehouse","main"); closeMap();
     return;
   }
   if(p.frontInfo){
@@ -7483,42 +7556,97 @@ function pixelCakeTier(ctx,cx,cy,w,h,color){
   ctx.fillRect(cx+w/4-4,cy+h/2-1,4,2);
 }
 const FOREST_TREE_COLORS=[
-  ["#f6c6d8","#cdeccb","#d9cff0"],["#c7e5f2","#f6e6b8","#f4b6c2"],
-  ["#c9a7a0","#a8b89f","#9fb6c3"],["#c2a08a","#b3a8b5","#d9cfa0"],
-  ["#d99a5b","#9b6a4a","#e0b06a"],["#7d5a45","#b97a45","#c99a6b"],
-  ["#f7d7e2","#bfe3d0","#cdbfe6"],["#a9c9d6","#efd9a6","#f2a7b8"],
-  ["#b9a09a","#95a78d","#8fa6b2"],["#b78f78","#a89aa9","#c8b98f"],
-  ["#c8844f","#8a593c","#d8a866"],["#6f4d3c","#a86c3e","#bd8f5f"],
-  ["#f8e0e8","#cde8df","#e2d7f0"],["#b9dbe8","#f7e6b5","#f7c2cd"],
-  ["#bfa7a2","#a2b399","#a7bcc7"],["#bd9882","#b7abb8","#d8c79b"],
-  ["#cf8f5c","#a06a4a","#e6b877"],["#86614c","#bd7f52","#d0a073"],
-  ["#f4c8d8","#b7dfc0","#d7c8ec"]
+  // 莫兰迪：灰绿、灰粉、燕麦、雾蓝、藕紫
+  ["#a8b8a0","#c9c2b4","#8fa6b2"],["#c9a9a3","#d8c7c0","#b7a8b8"],
+  ["#d8c9a8","#b9b09a","#c7b8a0"],["#a7b6c2","#c3cfd4","#93a6b8"],
+  ["#b7a3b2","#d4c4cf","#a293a8"],
+  // 马卡龙：樱花粉、薄荷、晴空、柠檬、薰衣草、蜜桃
+  ["#f7c8d8","#fde4ec","#e8a9c3"],["#bfe6c9","#e2f4e6","#96d2a8"],
+  ["#bde2f2","#e0f2fa","#8ec8e6"],["#f6e7a8","#fff3cf","#e6cf76"],
+  ["#d6c8ee","#ece4f7","#b8a6d8"],["#ffd3b8","#ffe7d8","#f2a986"],
+  // 美拉德：焦糖、可可、栗棕、蜂蜜、核桃、奶茶、琥珀、奶咖
+  ["#d89a58","#ecc086","#a96a35"],["#8a5f46","#b9875f","#6a432f"],
+  ["#a96a42","#d09868","#7a4528"],["#e6b85a","#f2d68f","#b98635"],
+  ["#7d6250","#ad8365","#564034"],["#c9a982","#e2c9a6","#9c7650"],
+  ["#cf8f4c","#e8b878","#965f35"],["#ead8c2","#f6ecdc","#c9ad8a"]
 ];
 const FOREST_TRUNKS=[
-  {base:"#b46a35",dark:"#6f3a1e",stripe:"diag",width:6},
-  {base:"#d8a35f",dark:"#8a5a2e",stripe:"none",width:5},
-  {base:"#8a6a4f",dark:"#543926",stripe:"diag",width:6},
-  {base:"#c99a6b",dark:"#8a5f3a",stripe:"horiz",width:5},
-  {base:"#7d6250",dark:"#4a3528",stripe:"diag",width:6},
-  {base:"#a97955",dark:"#6a4328",stripe:"horiz",width:5}
+  {base:"#7a4f30",dark:"#4a2c18",stripe:"diag",width:6,lean:0,shape:"single"},
+  {base:"#a9703f",dark:"#6a3f20",stripe:"none",width:5,lean:1,shape:"fork"},
+  {base:"#6b503e",dark:"#3f2d22",stripe:"horiz",width:6,lean:-1,shape:"curve"},
+  {base:"#8a6a4f",dark:"#543926",stripe:"diag",width:5,lean:0,shape:"double"},
+  {base:"#5f4634",dark:"#362419",stripe:"horiz",width:6,lean:2,shape:"lean"},
+  {base:"#9c6f45",dark:"#6a4328",stripe:"diag",width:5,lean:-2,shape:"twist"},
+  {base:"#7d6250",dark:"#4a3528",stripe:"none",width:6,lean:0,shape:"root"},
+  {base:"#b47a45",dark:"#7a4a25",stripe:"horiz",width:5,lean:1,shape:"fork"},
+  {base:"#6f5a45",dark:"#3f3024",stripe:"diag",width:6,lean:-1,shape:"single"},
+  {base:"#8a6a52",dark:"#594030",stripe:"none",width:5,lean:2,shape:"curve"},
+  {base:"#5f4f3a",dark:"#382d1e",stripe:"diag",width:6,lean:0,shape:"double"},
+  {base:"#a97955",dark:"#6a4328",stripe:"horiz",width:5,lean:-1,shape:"root"},
+  {base:"#7d5a42",dark:"#4a3024",stripe:"diag",width:6,lean:1,shape:"twist"},
+  {base:"#96683f",dark:"#5f3d22",stripe:"none",width:5,lean:-2,shape:"fork"},
+  {base:"#6b4a32",dark:"#3f2818",stripe:"horiz",width:6,lean:0,shape:"curve"},
+  {base:"#8a6a4f",dark:"#543926",stripe:"diag",width:5,lean:1,shape:"double"},
+  {base:"#5f4634",dark:"#362419",stripe:"none",width:6,lean:-1,shape:"root"},
+  {base:"#a9703f",dark:"#6a3f20",stripe:"horiz",width:5,lean:2,shape:"single"},
+  {base:"#7d6250",dark:"#4a3528",stripe:"diag",width:6,lean:0,shape:"fork"}
 ];
 function drawForestTreeTrunk(ctx,style,height,width,variant){
   ctx.save();
-  const lean=(variant%3-1)*.6;
-  ctx.fillStyle=style.base;
-  ctx.beginPath();
-  ctx.moveTo(-width/2,0);
-  ctx.quadraticCurveTo(-width/2+lean,-height*.5,lean,-height);
-  ctx.lineTo(lean+width/2,-height);
-  ctx.quadraticCurveTo(width/2+lean,-height*.5,width/2,0);
-  ctx.closePath();ctx.fill();
-  ctx.strokeStyle=style.dark;ctx.lineWidth=1;ctx.stroke();
-  if(style.stripe==="diag"){
+  const w=width, lean=(style.lean||0)*1.15, shape=style.shape||"single";
+  ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.fillStyle=style.base;ctx.strokeStyle=style.dark;ctx.lineWidth=1;
+  if(shape==="fork"){
     ctx.beginPath();
-    for(let i=0;i<4;i++){ctx.moveTo(-width/2,-height+i*7);ctx.lineTo(width/2,-height+5+i*7);}
+    ctx.moveTo(-w/2,0);ctx.lineTo(-w/4,-height*.55);ctx.lineTo(w/4,-height*.55);ctx.lineTo(w/2,0);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle=style.base;ctx.lineWidth=w*.72;
+    ctx.beginPath();ctx.moveTo(0,-height*.55);ctx.lineTo(-w*1.25,-height);
+    ctx.moveTo(0,-height*.55);ctx.lineTo(w*1.25,-height);ctx.stroke();
+    ctx.strokeStyle=style.dark;ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(0,-height*.55);ctx.lineTo(-w*1.25,-height);
+    ctx.moveTo(0,-height*.55);ctx.lineTo(w*1.25,-height);ctx.stroke();
+  }else if(shape==="curve"){
+    ctx.strokeStyle=style.base;ctx.lineWidth=w;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(-w,-height*.42,lean,-height);ctx.stroke();
+    ctx.strokeStyle=style.dark;ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.quadraticCurveTo(-w,-height*.42,lean,-height);ctx.stroke();
+  }else if(shape==="double"){
+    [-w*.25,w*.25].forEach((dx,i)=>{
+      ctx.beginPath();ctx.moveTo(dx-w*.18,0);ctx.lineTo(dx+lean-w*.16,-height);
+      ctx.lineTo(dx+lean+w*.16,-height);ctx.lineTo(dx+w*.18,0);
+      ctx.closePath();ctx.fill();ctx.stroke();
+    });
+  }else if(shape==="lean"){
+    ctx.beginPath();
+    ctx.moveTo(-w/2,0);ctx.lineTo(lean*1.4-w/2,-height);
+    ctx.lineTo(lean*1.4+w/2,-height);ctx.lineTo(w/2,0);
+    ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(shape==="twist"){
+    ctx.strokeStyle=style.base;ctx.lineWidth=w*.68;
+    ctx.beginPath();ctx.moveTo(-w*.25,0);ctx.lineTo(lean+w*.25,-height);
+    ctx.moveTo(w*.25,0);ctx.lineTo(lean-w*.25,-height);ctx.stroke();
+    ctx.strokeStyle=style.dark;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(-w*.25,0);ctx.lineTo(lean+w*.25,-height);
+    ctx.moveTo(w*.25,0);ctx.lineTo(lean-w*.25,-height);ctx.stroke();
+  }else{
+    const root=shape==="root";
+    ctx.beginPath();
+    ctx.moveTo(-w/2,0);ctx.lineTo(lean-w/2,-height*.92);
+    ctx.lineTo(lean+w/2,-height);ctx.lineTo(w/2,0);
+    if(root){ctx.lineTo(w*1.4,0);ctx.lineTo(w*.5,-3);ctx.lineTo(0,0);ctx.lineTo(-w*.5,-3);ctx.lineTo(-w*1.4,0);}
+    ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  if(style.stripe==="diag"){
+    ctx.strokeStyle=style.dark;ctx.lineWidth=.8;
+    ctx.beginPath();
+    for(let i=0;i<4;i++){ctx.moveTo(-w/2,-height+i*7);ctx.lineTo(w/2,-height+5+i*7);}
     ctx.stroke();
   }else if(style.stripe==="horiz"){
-    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-width/2,-height+i*8);ctx.lineTo(width/2,-height+i*8);ctx.stroke();}
+    ctx.strokeStyle=style.dark;ctx.lineWidth=.8;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-w/2,-height+i*8);ctx.lineTo(w/2,-height+i*8);ctx.stroke();}
   }
   ctx.restore();
 }
@@ -7568,11 +7696,67 @@ function drawForestPopsicleTree(ctx,x,gy,s,variant){
   ctx.fillStyle="#58a856";ctx.fillRect(2,-42,4,2);
   ctx.restore();
 }
+function drawForestCloudTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,22,trunk.width,variant);
+  const blobs=[[0,-34,16,pal[0]],[-13,-29,10,pal[1]],[13,-29,10,pal[1]],[-6,-43,10,pal[2]],[6,-43,10,pal[2]],[0,-27,12,pal[0]]];
+  blobs.forEach(b=>{ctx.fillStyle=b[3];ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  ctx.fillStyle="rgba(255,255,255,.26)";
+  [[-5,-38,6],[6,-31,5]].forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  ctx.restore();
+}
+function drawForestConeTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,20,trunk.width,variant);
+  const tiers=[{y:-16,w:30,c:pal[0]},{y:-28,w:24,c:pal[1]},{y:-39,w:16,c:pal[2]}];
+  tiers.forEach(t=>{
+    ctx.fillStyle=t.c;
+    ctx.beginPath();ctx.moveTo(-t.w/2,t.y+12);ctx.lineTo(0,t.y-6);ctx.lineTo(t.w/2,t.y+12);ctx.closePath();ctx.fill();
+  });
+  ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(-3,-34,6,2);
+  ctx.restore();
+}
+function drawForestOvalTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,22,trunk.width,variant);
+  ctx.fillStyle=pal[0];
+  ctx.beginPath();ctx.ellipse(0,-34,18,14,0,0,7);ctx.fill();
+  ctx.fillStyle=pal[1];
+  ctx.beginPath();ctx.ellipse(-14,-28,8,7,-.3,0,7);ctx.ellipse(14,-28,8,7,.3,0,7);ctx.fill();
+  ctx.fillStyle=pal[2];
+  ctx.beginPath();ctx.arc(0,-44,6,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.25)";ctx.beginPath();ctx.ellipse(-6,-38,6,3,-.3,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawForestBallClusterTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const pal=FOREST_TREE_COLORS[variant%FOREST_TREE_COLORS.length];
+  const trunk=FOREST_TRUNKS[variant%FOREST_TRUNKS.length];
+  drawForestTreeTrunk(ctx,trunk,18,trunk.width,variant);
+  const balls=[[0,-34,9,pal[1]],[-11,-27,7,pal[0]],[11,-27,7,pal[2]],[-6,-43,7,pal[2]],[6,-43,7,pal[0]]];
+  balls.forEach(b=>{ctx.fillStyle=b[3];ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  ctx.fillStyle="rgba(255,255,255,.26)";ctx.beginPath();ctx.arc(-3,-37,3,0,7);ctx.fill();
+  ctx.restore();
+}
 function drawForestFarmTree(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
-  const kind=variant%3;
+  const kind=variant%7;
   if(kind===1) drawForestTanghuluTree(ctx,x,gy,s,variant);
   else if(kind===2) drawForestPopsicleTree(ctx,x,gy,s,variant);
+  else if(kind===3) drawForestCloudTree(ctx,x,gy,s,variant);
+  else if(kind===4) drawForestConeTree(ctx,x,gy,s,variant);
+  else if(kind===5) drawForestOvalTree(ctx,x,gy,s,variant);
+  else if(kind===6) drawForestBallClusterTree(ctx,x,gy,s,variant);
   else drawForestCakeTree(ctx,x,gy,s,variant);
 }
 function drawForestFlower(ctx,x,gy,s,variant){
