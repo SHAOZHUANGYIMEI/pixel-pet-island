@@ -2109,29 +2109,19 @@ function pineNeedlePad(ctx,cx,cy,w,h,seed){
     ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(a)*3,sy+Math.sin(a)*3);ctx.stroke();
   }
 }
-function drawPineTuft(ctx,cx,cy,w,h,seed){
-  // 迎客松专用小针团：三簇小针叶拼成长枝，不画成片大圆冠
-  const dark="#173b2c",mid="#2d6245",light="#6faa7d";
-  ctx.fillStyle=dark;
-  [[-w*.3,0],[0,-.6],[w*.3,0]].forEach(([dx,dy])=>{
-    ctx.beginPath();ctx.ellipse(cx+dx,cy+dy,w*.17,h*.62,0,0,7);ctx.fill();
-  });
-  ctx.fillStyle=mid;
-  [[-w*.24,-1],[0,-1],[w*.24,-1]].forEach(([dx,dy])=>{
-    ctx.beginPath();ctx.ellipse(cx+dx,cy+dy,w*.13,h*.48,0,0,7);ctx.fill();
-  });
-  ctx.strokeStyle=dark;ctx.lineWidth=.8;ctx.lineCap="round";
-  for(let i=0;i<9;i++){
-    const a=Math.PI*.72+(i/8)*Math.PI*.56;
-    const sx=cx+Math.cos(a)*w*.28, sy=cy+Math.sin(a)*h*.45;
-    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(a)*4,sy+Math.sin(a)*4);ctx.stroke();
+function drawInkNeedleSpray(ctx,x,y,len,seed){
+  // 国画松针：细而疏的放射针脚，不画厚针叶团
+  ctx.save();ctx.lineCap="round";
+  const n=17;
+  for(let i=0;i<n;i++){
+    const t=i/(n-1)-.5;
+    const a=-Math.PI/2+t*1.18;
+    const l=len*(.60+.40*Math.abs(Math.sin((i+seed)*1.7)));
+    ctx.strokeStyle=i%3?"#27362d":"#53645a";
+    ctx.lineWidth=i%3?.65:.5;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.stroke();
   }
-  ctx.strokeStyle=light;ctx.lineWidth=.7;
-  for(let i=0;i<5;i++){
-    const a=Math.PI*.78+(i/4)*Math.PI*.44;
-    const sx=cx-w*.1+Math.cos(a)*w*.18, sy=cy-1+Math.sin(a)*h*.3;
-    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(a)*3,sy+Math.sin(a)*3);ctx.stroke();
-  }
+  ctx.restore();
 }
 function drawPine(ctx,x,y,s){
   s=s||1;
@@ -2149,39 +2139,42 @@ function drawPine(ctx,x,y,s){
 function drawWelcomingPine(ctx,x,y,s){
   s=s||1;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  // 黄山迎客松：扭转老干、长展迎客枝、不对称层叠松冠
-  ctx.fillStyle="#5b3823";
+  // 国画水墨松：高瘦挺拔主干，细枝疏朗，松针为放射细线
+  ctx.fillStyle="rgba(58,43,33,.92)";
   ctx.beginPath();
-  ctx.moveTo(-7,2);ctx.bezierCurveTo(-4,-14,-8,-27,-2,-43);ctx.lineTo(5,-45);
-  ctx.bezierCurveTo(1,-29,7,-14,6,2);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#7a5132";
-  ctx.beginPath();ctx.moveTo(-3,-1);ctx.bezierCurveTo(-1,-16,-4,-28,1,-41);ctx.lineTo(3,-41);ctx.bezierCurveTo(0,-25,4,-12,3,-1);ctx.closePath();ctx.fill();
-  // 树皮鳞点与节疤
-  ctx.fillStyle="#2f1e15";
-  [[-2,-10],[2,-19],[-1,-29],[2,-37]].forEach(q=>{ctx.fillRect(q[0],q[1],2,3);});
-  ctx.strokeStyle="#3a2418";ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(-3,-5);ctx.quadraticCurveTo(2,-17,0,-31);ctx.stroke();
-  // 主枝：左侧长臂迎客，右侧短枝呼应
-  ctx.lineCap="round";
-  ctx.strokeStyle="#4a2d1c";ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(0,-29);ctx.quadraticCurveTo(-18,-35,-39,-29);ctx.stroke();
-  ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(2,-37);ctx.quadraticCurveTo(18,-45,35,-39);ctx.stroke();
-  ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(15,-24,27,-18);ctx.stroke();
-  // 疏朗松针团：参考水墨迎客松，长枝平展、针叶小而分散
-  drawPineTuft(ctx,-38,-30,24,5,2);
-  drawPineTuft(ctx,-20,-37,18,5,5);
-  drawPineTuft(ctx,16,-39,20,5,8);
-  drawPineTuft(ctx,30,-36,16,5,11);
-  drawPineTuft(ctx,24,-18,16,5,14);
-  // 雪顶：薄薄压在松冠上，呼应雪景山水
-  ctx.fillStyle="rgba(255,255,255,.78)";
-  [[-38,-32,19,2.6],[-20,-39,14,2.4],[16,-41,16,2.4],[30,-38,12,2.4],[24,-20,12,2.4]].forEach(q=>{
-    ctx.beginPath();ctx.ellipse(q[0],q[1],q[2]/2,q[3]/2,0,0,7);ctx.fill();
+  ctx.moveTo(-3.1,2);
+  ctx.bezierCurveTo(-2.1,-24,-3.6,-52,-1.2,-86);
+  ctx.lineTo(3.1,-88);
+  ctx.bezierCurveTo(2.1,-52,3.4,-24,3.1,2);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle="rgba(105,78,58,.66)";
+  ctx.beginPath();
+  ctx.moveTo(-.9,-1);ctx.bezierCurveTo(-1.4,-25,-1.8,-52,-.3,-84);
+  ctx.lineTo(1.2,-85);ctx.bezierCurveTo(1,-52,1.5,-25,1,-1);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(38,28,22,.75)";ctx.lineWidth=.8;
+  [[-1.6,-18],[-2.2,-38],[1.8,-30],[-.8,-60],[1.4,-72]].forEach(q=>{
+    ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+.6,q[1]+12);ctx.stroke();
   });
-  // 根部小石与苔
-  ctx.fillStyle="#777d86";ctx.beginPath();ctx.ellipse(-5,2,10,4,0,0,7);ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.7)";ctx.beginPath();ctx.ellipse(-8,0,6,2,0,0,7);ctx.fill();
-  ctx.fillStyle="#6fa45f";ctx.fillRect(-12,0,5,2);ctx.fillRect(3,0,6,2);
+  const branches=[
+    {y:-56,tx:-32,ty:-50,len:11},
+    {y:-68,tx:28,ty:-62,len:11},
+    {y:-78,tx:-19,ty:-80,len:10},
+    {y:-84,tx:17,ty:-81,len:10},
+    {y:-90,tx:0,ty:-96,len:10}
+  ];
+  ctx.lineCap="round";
+  branches.forEach((b,i)=>{
+    ctx.strokeStyle="rgba(58,38,26,.85)";ctx.lineWidth=i===4?1.1:1.5;
+    ctx.beginPath();ctx.moveTo(0,b.y);ctx.quadraticCurveTo(b.tx*.55,(b.y+b.ty)/2,b.tx,b.ty);ctx.stroke();
+    drawInkNeedleSpray(ctx,b.tx,b.ty,b.len,i);
+    ctx.fillStyle="rgba(255,255,255,.55)";
+    ctx.beginPath();ctx.ellipse(b.tx,b.ty-1,b.len*.62,1.6,0,0,7);ctx.fill();
+  });
+  // 根部淡墨小石与苔
+  ctx.fillStyle="rgba(105,110,116,.72)";ctx.beginPath();ctx.ellipse(-5,2,10,4,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.62)";ctx.beginPath();ctx.ellipse(-8,0,6,2,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(111,164,95,.72)";ctx.fillRect(-12,0,5,2);ctx.fillRect(3,0,6,2);
   ctx.restore();
 }
 
@@ -2748,118 +2741,64 @@ const RARE_TREE_PALETTES=[
   {main:"#65cf7a",dark:"#3c9b55",light:"#b8f2bd",dot:"#fff08a",animal:"frog",name:"绿蛙树"},
   {main:"#f4cf4f",dark:"#c59424",light:"#fff0a8",dot:"#fff8d8",animal:"dog",name:"黄狗树"}
 ];
+function treeHexA(hex,alpha){
+  const n=parseInt(hex.slice(1),16);
+  return `rgba(${n>>16&255},${n>>8&255},${n&255},${alpha})`;
+}
 function drawCartoonTrunk(ctx,variant){
-  const base=variant%2?"#8a5a35":"#7c4f2e",edge="#5f3a22",hi="#bd8557";
-  ctx.fillStyle=base;
+  const base=variant%2?"#8a5a35":"#7c4f2e",edge="#5f3a22";
+  ctx.save();
+  ctx.lineCap="round";
+  // 简笔画双细干，轻微 S 弯，不画粗实心树干
+  ctx.strokeStyle=treeHexA(base,.82);ctx.lineWidth=1.5;
   ctx.beginPath();
-  if(variant%2){
-    ctx.moveTo(-4,0);
-    ctx.quadraticCurveTo(-5,-13,-3,-24);
-    ctx.quadraticCurveTo(-2,-33,2,-40);
-    ctx.lineTo(6,-38);
-    ctx.quadraticCurveTo(3,-27,4,-14);
-    ctx.quadraticCurveTo(4,-5,5,0);
-  }else{
-    ctx.moveTo(-5,0);
-    ctx.quadraticCurveTo(-3,-13,-1,-24);
-    ctx.quadraticCurveTo(0,-33,3,-40);
-    ctx.lineTo(6,-38);
-    ctx.quadraticCurveTo(5,-27,4,-14);
-    ctx.quadraticCurveTo(5,-5,4,0);
+  ctx.moveTo(-2.5,0);ctx.quadraticCurveTo(-3.6,-12,-1.5,-24);ctx.quadraticCurveTo(-.6,-32,1,-39);
+  ctx.moveTo(2.5,0);ctx.quadraticCurveTo(3.6,-12,1.5,-24);ctx.quadraticCurveTo(.6,-32,-1,-39);
+  ctx.stroke();
+  ctx.strokeStyle=treeHexA(edge,.8);ctx.lineWidth=.8;
+  ctx.beginPath();ctx.moveTo(-1,-2);ctx.quadraticCurveTo(-1.5,-15,0,-28);ctx.stroke();
+  ctx.strokeStyle=treeHexA(base,.72);
+  ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(-8,2);ctx.moveTo(2.5,0);ctx.lineTo(8,2);ctx.stroke();
+  ctx.restore();
+}
+function drawCottonEar(ctx,p,animal,variant){
+  ctx.save();
+  ctx.fillStyle=treeHexA(p.main,.36);ctx.strokeStyle=treeHexA(p.dark,.72);
+  ctx.lineWidth=1.2;ctx.lineJoin="round";
+  if(animal==="rabbit"){
+    [-7,7].forEach(dx=>{ctx.beginPath();ctx.ellipse(dx,-52,3.4,10,.05*dx,0,7);ctx.fill();ctx.stroke();});
+  }else if(animal==="cat"||animal==="fox"){
+    [-1,1].forEach(side=>{
+      ctx.beginPath();ctx.moveTo(side*7,-40);ctx.lineTo(side*15,-51);ctx.lineTo(side*16,-38);ctx.closePath();ctx.fill();ctx.stroke();
+    });
+  }else if(animal==="dog"){
+    [-1,1].forEach(side=>{ctx.beginPath();ctx.ellipse(side*15,-34,4.5,9,side*.18,0,7);ctx.fill();ctx.stroke();});
+  }else if(animal==="frog"){
+    [-9,9].forEach(dx=>{ctx.beginPath();ctx.ellipse(dx,-47,5,5,0,0,7);ctx.fill();ctx.stroke();});
   }
-  ctx.closePath();ctx.fill();
-  // 树冠下的小分叉，避免直杆
-  ctx.strokeStyle=base;ctx.lineWidth=2;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(0,-30);ctx.lineTo(-8,-38);ctx.moveTo(1,-26);ctx.lineTo(8,-34);ctx.stroke();
-  // 简笔画根须：左右两片外撇
-  ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-12,-2);ctx.lineTo(-5,1);ctx.lineTo(0,0);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(12,-2);ctx.lineTo(5,1);ctx.lineTo(0,0);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=hi;ctx.lineWidth=1.4;ctx.lineCap="round";
-  ctx.beginPath();ctx.moveTo(-1,-3);ctx.quadraticCurveTo(0,-16,1,-32);ctx.stroke();
-  ctx.strokeStyle=edge;ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(-3,-1);ctx.quadraticCurveTo(-2,-15,0,-34);ctx.stroke();
+  ctx.restore();
 }
 function drawAnimalTreeHead(ctx,p,animal,variant){
-  const dark=p.dark,light=p.light,ink="#2b2118";
   ctx.save();
   if(variant%2) ctx.translate(1,0);
-  // 主体动物头：一团圆润树冠，耳朵先画在头后
-  if(animal==="rabbit"){
-    ctx.fillStyle=dark;
-    ctx.beginPath();ctx.ellipse(-7,-43,3.4,10.5,0,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(7,-43,3.4,10.5,0,0,7);ctx.fill();
-    ctx.fillStyle=light;
-    ctx.beginPath();ctx.ellipse(-7,-43,1.8,7.2,0,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(7,-43,1.8,7.2,0,0,7);ctx.fill();
-  }else if(animal==="cat"){
-    ctx.fillStyle=dark;
-    ctx.beginPath();ctx.moveTo(-11,-35);ctx.lineTo(-16,-46);ctx.lineTo(-5,-39);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(11,-35);ctx.lineTo(16,-46);ctx.lineTo(5,-39);ctx.closePath();ctx.fill();
-    ctx.fillStyle=p.main;
-    ctx.beginPath();ctx.moveTo(-9,-36);ctx.lineTo(-12,-42);ctx.lineTo(-6,-38);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(9,-36);ctx.lineTo(12,-42);ctx.lineTo(6,-38);ctx.closePath();ctx.fill();
-  }else if(animal==="dog"){
-    ctx.fillStyle=dark;
-    ctx.beginPath();ctx.ellipse(-14,-28,4.2,8.5,-.18,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(14,-28,4.2,8.5,.18,0,7);ctx.fill();
-  }else if(animal==="fox"){
-    ctx.fillStyle=dark;
-    ctx.beginPath();ctx.moveTo(-12,-34);ctx.lineTo(-16,-45);ctx.lineTo(-6,-37);ctx.closePath();ctx.fill();
-    ctx.beginPath();ctx.moveTo(12,-34);ctx.lineTo(16,-45);ctx.lineTo(6,-37);ctx.closePath();ctx.fill();
-  }else if(animal==="frog"){
-    ctx.fillStyle=dark;
-    ctx.beginPath();ctx.ellipse(-8,-38,5,5,0,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(8,-38,5,5,0,0,7);ctx.fill();
-  }
-  ctx.fillStyle=p.dark;ctx.beginPath();ctx.ellipse(0,-27,15.5,12.5,0,0,7);ctx.fill();
-  ctx.fillStyle=p.main;ctx.beginPath();ctx.ellipse(0,-29,13.5,10.5,0,0,7);ctx.fill();
-  // 动物五官
-  if(animal==="rabbit"){
-    ctx.fillStyle=ink;
-    ctx.beginPath();ctx.arc(-5,-29,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(5,-29,1.6,0,7);ctx.fill();
-    ctx.fillStyle=light;ctx.beginPath();ctx.arc(0,-24,1.4,0,7);ctx.fill();
-    ctx.strokeStyle=ink;ctx.lineWidth=.7;
-    ctx.beginPath();ctx.moveTo(-8,-25);ctx.lineTo(-13,-26);ctx.moveTo(8,-25);ctx.lineTo(13,-26);ctx.stroke();
-  }else if(animal==="cat"){
-    ctx.fillStyle=ink;
-    ctx.beginPath();ctx.arc(-5,-29,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(5,-29,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(0,-24,1.5,0,7);ctx.fill();
-    ctx.strokeStyle=ink;ctx.lineWidth=.7;
-    ctx.beginPath();ctx.moveTo(-8,-23);ctx.lineTo(-13,-21);ctx.moveTo(8,-23);ctx.lineTo(13,-21);ctx.stroke();
-  }else if(animal==="dog"){
-    ctx.fillStyle=ink;
-    ctx.beginPath();ctx.arc(-5,-30,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(5,-30,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.ellipse(0,-25,2.2,1.7,0,0,7);ctx.fill();
-    ctx.fillStyle=light;ctx.beginPath();ctx.ellipse(0,-22,4.5,2.6,0,0,7);ctx.fill();
-  }else if(animal==="fox"){
-    ctx.fillStyle=light;ctx.beginPath();ctx.ellipse(0,-22,5.5,3.2,0,0,7);ctx.fill();
-    ctx.fillStyle=ink;
-    ctx.beginPath();ctx.arc(-5,-29,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(5,-29,1.6,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(0,-24,1.5,0,7);ctx.fill();
-  }else if(animal==="frog"){
-    ctx.fillStyle="#fff";
-    ctx.beginPath();ctx.arc(-8,-38,3,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(8,-38,3,0,7);ctx.fill();
-    ctx.fillStyle=ink;
-    ctx.beginPath();ctx.arc(-8,-38,1.4,0,7);ctx.fill();
-    ctx.beginPath();ctx.arc(8,-38,1.4,0,7);ctx.fill();
-    ctx.strokeStyle=ink;ctx.lineWidth=.8;
-    ctx.beginPath();ctx.arc(0,-24,5,0.15,Math.PI-.15);ctx.stroke();
-  }
+  drawCottonEar(ctx,p,animal,variant);
+  // 半透明棉花糖：多团软绒叠加，不做实心底色
+  const blobs=[[0,-35,17],[-14,-31,10],[14,-31,10],[0,-45,10],[-5,-25,11],[5,-25,11]];
+  ctx.fillStyle=treeHexA(p.main,.34);
+  blobs.forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  ctx.strokeStyle=treeHexA(p.dark,.62);ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.ellipse(0,-35,16.5,13,0,0,7);ctx.stroke();
+  ctx.fillStyle=treeHexA(p.light,.30);
+  [[-5,-39,7],[6,-32,6],[-8,-28,5]].forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+  // 只保留动物轮廓，不画五官
   ctx.restore();
 }
 function drawRareTree(ctx,x,y,s,p,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  ctx.fillStyle="rgba(54,75,48,.18)";ctx.beginPath();ctx.ellipse(2,3,19,5,0,0,7);ctx.fill();
+  ctx.fillStyle="rgba(54,75,48,.16)";ctx.beginPath();ctx.ellipse(2,3,20,5,0,0,7);ctx.fill();
   drawCartoonTrunk(ctx,variant);
   drawAnimalTreeHead(ctx,p,p.animal,variant);
-  ctx.fillStyle=p.dot;
-  [[-10,-31],[3,-36],[11,-29],[-3,-26]].forEach(([dx,dy],i)=>{ctx.beginPath();ctx.arc(dx,dy,i%2?1.5:1.1,0,7);ctx.fill();});
   ctx.restore();
 }
 function drawRareFlowerCluster(ctx,x,y,c){
@@ -2897,8 +2836,8 @@ function drawFarm(ctx){
   // 后园珍稀花树：前后两排密植成林，树冠拉高、层叠交错
   const backTreeXs=[12,58,110,162,214,266,318,370,422,462];
   const frontTreeXs=[30,82,134,186,238,290,342,394,446];
-  backTreeXs.forEach((x,i)=>drawRareTree(ctx,x,116+(i%2?4:0),.66+(i%3)*.04,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
-  frontTreeXs.forEach((x,i)=>drawRareTree(ctx,x,138+(i%2?5:0),.80+(i%3)*.05,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
+  backTreeXs.forEach((x,i)=>drawRareTree(ctx,x,110+(i%2?4:0),.90+(i%3)*.04,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
+  frontTreeXs.forEach((x,i)=>drawRareTree(ctx,x,132+(i%2?5:0),1.12+(i%3)*.05,RARE_TREE_PALETTES[i%RARE_TREE_PALETTES.length],i));
   ["#ff6b81","#f5a6d0","#72c7e8","#7bdc87","#ffd85c"].forEach((c,i)=>drawRareFlowerCluster(ctx,38+i*92,146,c));
   // 竹篱笆与四排菜畦
   ctx.strokeStyle="#8a6a42";ctx.lineWidth=3;ctx.lineCap="round";
@@ -3051,19 +2990,19 @@ function drawCourt(ctx,id){
   drawCourtBase(ctx,id);
   if(id==="main"){
     drawOsmanthus(ctx,84,169,2.22);drawGinkgo(ctx,402,169,2.24);
-    drawWelcomingPine(ctx,66,156,1.0);drawPlum(ctx,40,154,2.22);drawBamboo(ctx,438,154,1.92);
+    drawWelcomingPine(ctx,66,156,1.05);drawPlum(ctx,40,154,2.22);drawBamboo(ctx,438,154,1.92);
     drawHall(ctx,244,170,272,72,"hall","正 殿",true);
     drawRockery(ctx,68,178,.84,0);
     drawOrchid(ctx,414,171,4.75);
-    drawWelcomingPine(ctx,458,183,1.75);
+    drawWelcomingPine(ctx,458,183,1.05);
     drawHenFamily(ctx,"main");
   }else if(id==="east"){
     drawWillow(ctx,232,181,2.05);
     drawPond(ctx,270,181,172,31);drawPondLife(ctx,270,181,172,31);
     drawHall(ctx,108,166,172,58,"bedroom","东厢房");
     drawHall(ctx,365,170,142,54,"kitchen","膳 房");
-    drawBamboo(ctx,28,151,1.58);drawWelcomingPine(ctx,50,151,.8);drawBanana(ctx,72,169,1.28);drawOrchid(ctx,214,168,3.15);
-    drawWelcomingPine(ctx,448,183,1.0);
+    drawBamboo(ctx,28,151,1.58);drawWelcomingPine(ctx,50,151,.85);drawBanana(ctx,72,169,1.28);drawOrchid(ctx,214,168,3.15);
+    drawWelcomingPine(ctx,448,183,.95);
     drawRockery(ctx,218,190,.55,1);
     drawHenFamily(ctx,"east");
   }else if(id==="west"){
