@@ -7399,92 +7399,137 @@ function drawArctic(ctx,W,H,gy){
   ctx.fillText("北极 · 北极熊与科考站",240,44);
 }
 
-/* ---------- 广州 · 参考 Forest 示意图的像素蛋糕树与花树 ---------- */
+/* ---------- 广州 · 参考 Forest 示意图的像素蛋糕树、绒球花与巧克力小芽人 ---------- */
+function pixelCakeTier(ctx,cx,cy,w,h,color){
+  rect(ctx,cx-w/2,cy-2,w,h-2,color);
+  rect(ctx,cx-w/2+3,cy-h/2,w-6,2,color);
+  rect(ctx,cx-w/2+3,cy+h/2-2,w-6,2,color);
+  // 像素蛋糕底边小波浪
+  ctx.fillStyle=color;
+  ctx.fillRect(cx-w/4,cy+h/2-1,4,2);
+  ctx.fillRect(cx+w/4-4,cy+h/2-1,4,2);
+}
 function drawForestCakeTree(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
   const palette=[["#9b59b6","#58b368","#f479b0"],["#f6c945","#58b368","#9b59b6"],["#ef7d36","#f479b0","#58b368"],["#58b368","#f6c945","#f479b0"]][variant%4];
-  // 条纹树干
-  rect(ctx,-3,-27,6,27,"#9b5a2f");
+  // 条纹蛋糕树干
+  rect(ctx,-3,-27,6,27,"#b46a35");
   ctx.strokeStyle="#6f3a1e";ctx.lineWidth=1;
   for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-3,-24+i*7);ctx.lineTo(3,-19+i*7);ctx.stroke();}
-  // 三层蛋糕树冠
-  const tiers=[{w:32,y:-33,h:14,c:palette[0]},{w:26,y:-45,h:12,c:palette[1]},{w:20,y:-55,h:11,c:palette[2]}];
+  // 三层像素蛋糕树冠，下宽上窄
+  const tiers=[{w:34,y:-33,h:14,c:palette[0]},{w:27,y:-45,h:12,c:palette[1]},{w:20,y:-55,h:10,c:palette[2]}];
   tiers.forEach(t=>{
-    ctx.fillStyle=t.c;ctx.beginPath();ctx.ellipse(0,t.y+t.h/2,t.w/2,t.h/2,0,0,7);ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.20)";ctx.fillRect(-t.w/2+3,t.y+3,t.w-6,2);
-    ctx.fillStyle="rgba(60,35,20,.18)";ctx.fillRect(-t.w/2+2,t.y+t.h-3,t.w-4,2);
+    pixelCakeTier(ctx,0,t.y+t.h/2,t.w,t.h,t.c);
+    ctx.fillStyle="rgba(255,255,255,.24)";ctx.fillRect(-t.w/2+3,t.y+2,t.w-6,2);
+    ctx.fillStyle="rgba(60,35,20,.20)";ctx.fillRect(-t.w/2+2,t.y+t.h-3,t.w-4,2);
   });
-  ctx.fillStyle="#f47d27";ctx.beginPath();ctx.arc(0,-59,3.5,0,7);ctx.fill();
-  ctx.fillStyle="#58a856";ctx.fillRect(1,-63,4,2);
+  // 顶部桃子与小绿叶
+  ctx.fillStyle="#f47d27";ctx.beginPath();ctx.arc(0,-60,3.6,0,7);ctx.fill();
+  ctx.fillStyle="#58a856";ctx.fillRect(1,-64,4,2);
   ctx.restore();
 }
 function drawForestFlower(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
-  const head=variant%2?"#f7a6c7":"#fff1f5";
+  const white=variant%2===1;
+  // 两片绿色托叶
+  ctx.fillStyle="#3f8a46";
+  ctx.beginPath();ctx.ellipse(-5,-6,5,2.4,-.4,0,7);ctx.ellipse(5,-6,5,2.4,.4,0,7);ctx.fill();
   ctx.strokeStyle="#3f8a46";ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-18);ctx.stroke();
-  rect(ctx,-7,-8,5,3,"#58a856");rect(ctx,2,-11,5,3,"#58a856");
-  ctx.fillStyle="#58a856";
-  ctx.beginPath();ctx.ellipse(-4,-8,4,2,-.4,0,7);ctx.ellipse(4,-11,4,2,.4,0,7);ctx.fill();
-  ctx.fillStyle=head;
-  [[0,-20],[-5,-17],[5,-17],[-3,-23],[3,-23]].forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],3.6,0,7);ctx.fill();});
-  ctx.fillStyle="#f479b0";ctx.beginPath();ctx.arc(0,-20,1.8,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-17);ctx.stroke();
+  if(white){
+    // 白色五瓣花
+    ctx.fillStyle="#fff7f8";
+    [[0,-20],[-5,-17],[5,-17],[-3,-23],[3,-23]].forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],3.6,0,7);ctx.fill();});
+    ctx.fillStyle="#f479b0";ctx.beginPath();ctx.arc(0,-20,2,0,7);ctx.fill();
+  }else{
+    // 粉白绒球：一圈小绒点叠成圆团
+    const pts=[[0,-20,4.2],[-6,-17,3.4],[6,-17,3.4],[-4,-24,3.4],[4,-24,3.4],[-7,-12,3.2],[7,-12,3.2],[0,-13,3.4]];
+    pts.forEach((b,i)=>{ctx.fillStyle=i%2?"#f7a6c7":"#fbc2d7";ctx.beginPath();ctx.arc(b[0],b[1],b[2],0,7);ctx.fill();});
+    ctx.fillStyle="#ef7faf";ctx.beginPath();ctx.arc(0,-19,1.8,0,7);ctx.fill();
+  }
   ctx.restore();
 }
 function drawForestBud(ctx,x,gy,s,variant){
   s=s||1;variant=variant||0;
   ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
-  rect(ctx,-3,-16,6,16,"#c46a2f");
+  // 条纹小芽人身体
+  rect(ctx,-4,-15,8,15,"#c46a2f");
   ctx.strokeStyle="#7a3a1e";ctx.lineWidth=1;
-  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-3,-14+i*6);ctx.lineTo(3,-10+i*6);ctx.stroke();}
-  ctx.fillStyle="#4a2b1c";ctx.beginPath();ctx.arc(0,-22,6,0,7);ctx.fill();
-  ctx.fillStyle="#f2d7b6";ctx.beginPath();ctx.ellipse(0,-20,3.5,3,0,0,7);ctx.fill();
-  ctx.fillStyle="#2b1a12";ctx.fillRect(-2,-23,1.5,1.5);ctx.fillRect(1,-23,1.5,1.5);
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-4,-13+i*6);ctx.lineTo(4,-9+i*6);ctx.stroke();}
+  // 手臂
+  ctx.strokeStyle="#7a3a1e";ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(-4,-11);ctx.lineTo(-9,-8);ctx.moveTo(4,-11);ctx.lineTo(9,-8);ctx.stroke();
+  // 两颗巧克力头：一颗露脸，一颗纯色
+  ctx.fillStyle="#4a2b1c";
+  ctx.beginPath();ctx.arc(-3,-20,5.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(5,-18,5,0,7);ctx.fill();
+  ctx.fillStyle="#f2d7b6";ctx.beginPath();ctx.ellipse(-3,-18,3.2,2.8,0,0,7);ctx.fill();
+  ctx.fillStyle="#2b1a12";ctx.fillRect(-4.5,-20,1.4,1.4);ctx.fillRect(-2,-20,1.4,1.4);
+  // 小脚
+  rect(ctx,-3,-2,3,2,"#4a2b1c");rect(ctx,1,-2,3,2,"#4a2b1c");
+  ctx.restore();
+}
+function drawForestChocolateCake(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  ctx.fillStyle="#8a5a38";ctx.beginPath();ctx.ellipse(0,-2,14,5,0,0,7);ctx.fill();
+  rect(ctx,-10,-12,20,3,"#f3e2c2");rect(ctx,-10,-9,20,3,"#6b3a24");rect(ctx,-10,-6,20,3,"#f3e2c2");
+  rect(ctx,-6,-16,12,4,"#5a321f");ctx.fillStyle="#f3e2c2";ctx.fillRect(-3,-15,6,2);
   ctx.restore();
 }
 
-/* ---------- 广州六大地标 ---------- */
+/* ---------- 广州六大地标（像素化） ---------- */
 function drawGZZhongshanHall(ctx,cx,gy){
-  rect(ctx,cx-40,gy-4,80,4,"#c7c2b8");
+  // 石台基、下层黄墙红柱
+  rect(ctx,cx-42,gy-4,84,4,"#c7c2b8");
   rect(ctx,cx-34,gy-18,68,14,"#f3d98a");
   [-28,-14,0,14,28].forEach(dx=>rect(ctx,cx+dx-2,gy-18,4,14,"#c33b2f"));
-  imperialRoof(ctx,cx,gy-21,76,13,"#4387b8","#1f4f72");
+  imperialRoof(ctx,cx,gy-21,78,13,"#4387b8","#1f4f72");
+  // 上层蓝瓦楼阁
   rect(ctx,cx-24,gy-33,48,10,"#f7e6b8");
   [-16,-5,6,17].forEach(dx=>rect(ctx,cx+dx-2,gy-31,4,6,"#79b6d6"));
   imperialRoof(ctx,cx,gy-35,54,11,"#5495c6","#1f4f72");
   rect(ctx,cx-1,gy-42,2,7,"#285f88");
   ctx.fillStyle="#d83b32";ctx.beginPath();ctx.arc(cx,gy-43,1.8,0,7);ctx.fill();
-  // 门前小雕像
+  // 门前纪念像与绿篱
   rect(ctx,cx-2,gy-10,4,8,"#6f6a62");
   ctx.fillStyle="#8a857d";ctx.beginPath();ctx.arc(cx,gy-12,3,0,7);ctx.fill();
+  rect(ctx,cx-36,gy-7,8,4,"#4f9b63");rect(ctx,cx+28,gy-7,8,4,"#4f9b63");
 }
 function drawGZChenClan(ctx,cx,gy){
   rect(ctx,cx-36,gy-4,72,4,"#bdb6aa");
   rect(ctx,cx-30,gy-18,60,14,"#e7e2d6");
+  rect(ctx,cx-24,gy-20,10,12,"#f5efe4");
+  rect(ctx,cx+14,gy-20,10,12,"#f5efe4");
   rect(ctx,cx-8,gy-16,16,12,"#2b2622");
-  rect(ctx,cx-1,gy-16,2,12,"#7a1f16");
+  rect(ctx,cx-7,gy-15,2,10,"#7a1f16");rect(ctx,cx+5,gy-15,2,10,"#7a1f16");
   imperialRoof(ctx,cx,gy-21,70,13,"#8a8f94","#33383c");
-  rect(ctx,cx-24,gy-20,10,12,"#f5efe4");rect(ctx,cx+14,gy-20,10,12,"#f5efe4");
+  // 门前石狮子
   ctx.fillStyle="#d8c6a8";ctx.beginPath();ctx.arc(cx-28,gy-6,4,0,7);ctx.arc(cx+28,gy-6,4,0,7);ctx.fill();
   ctx.fillStyle="#6f6a62";ctx.fillRect(cx-29,gy-8,2,5);ctx.fillRect(cx+27,gy-8,2,5);
 }
 function drawGZFiveGoats(ctx,cx,gy){
   ctx.fillStyle="#d9c39a";ctx.beginPath();ctx.ellipse(cx,gy-6,30,7,0,0,7);ctx.fill();
   ctx.fillStyle="#b89f72";ctx.beginPath();ctx.ellipse(cx-12,gy-4,12,4,0,0,7);ctx.ellipse(cx+14,gy-3,11,4,0,0,7);ctx.fill();
-  function goat(dx,dy,s,flip){
+  function goat(dx,dy,s,flip,big){
     ctx.save();ctx.translate(cx+dx,gy+dy);ctx.scale((flip?-1:1)*s,s);
     ctx.fillStyle="#e8d3a6";
     ctx.beginPath();ctx.ellipse(0,-9,11,7,0,0,7);ctx.fill();
     rect(ctx,2,-18,5,10,"#e8d3a6");
     ctx.beginPath();ctx.arc(7,-20,4,0,7);ctx.fill();
-    ctx.strokeStyle="#8a642f";ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.moveTo(5,-23);ctx.lineTo(2,-27);ctx.moveTo(8,-23);ctx.lineTo(11,-27);ctx.stroke();
+    if(big){
+      ctx.strokeStyle="#8a642f";ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(5,-23);ctx.quadraticCurveTo(1,-27,-2,-25);ctx.moveTo(9,-23);ctx.quadraticCurveTo(13,-27,15,-24);ctx.stroke();
+    }else{
+      ctx.strokeStyle="#8a642f";ctx.lineWidth=1.1;
+      ctx.beginPath();ctx.moveTo(5,-23);ctx.lineTo(2,-27);ctx.moveTo(8,-23);ctx.lineTo(11,-27);ctx.stroke();
+    }
     rect(ctx,-8,-3,3,3,"#8a642f");rect(ctx,-3,-3,3,3,"#8a642f");rect(ctx,3,-3,3,3,"#8a642f");rect(ctx,8,-3,3,3,"#8a642f");
     ctx.restore();
   }
-  goat(0,-2,1,false);goat(-17,-1,0.7,false);goat(17,-1,0.7,true);goat(-7,1,0.55,true);goat(8,1,0.55,false);
+  goat(0,-4,1,false,true);goat(-18,-1,0.72,false,false);goat(18,-1,0.72,true,false);goat(-8,1,0.56,true,false);goat(9,1,0.56,false,false);
 }
 function drawGZZhenHaiLou(ctx,cx,gy){
   for(let i=0;i<5;i++){
@@ -7497,14 +7542,16 @@ function drawGZZhenHaiLou(ctx,cx,gy){
 }
 function drawGZGrandTheater(ctx,cx,gy){
   rect(ctx,cx-34,gy-5,68,5,"#79b95a");
+  // 后方两栋小塔楼
+  rect(ctx,cx-24,gy-30,9,26,"#d8e2ea");rect(ctx,cx+18,gy-34,10,30,"#d8e2ea");
+  rect(ctx,cx-22,gy-35,5,5,"#8aa6b8");rect(ctx,cx+21,gy-40,4,6,"#8aa6b8");
+  // 白色帆形主体
   ctx.fillStyle="#f1eee6";
   ctx.beginPath();ctx.moveTo(cx-32,gy-6);ctx.lineTo(cx-20,gy-28);ctx.lineTo(cx+22,gy-28);ctx.lineTo(cx+34,gy-6);ctx.closePath();ctx.fill();
   ctx.fillStyle="#69b7e8";
   ctx.beginPath();ctx.moveTo(cx-18,gy-24);ctx.lineTo(cx-8,gy-8);ctx.lineTo(cx+18,gy-8);ctx.lineTo(cx+12,gy-24);ctx.closePath();ctx.fill();
   ctx.strokeStyle="#3f7896";ctx.lineWidth=1;
   for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(cx-18+i*8,gy-24);ctx.lineTo(cx-10+i*8,gy-8);ctx.stroke();}
-  rect(ctx,cx+18,gy-32,10,24,"#d8e2ea");
-  rect(ctx,cx+21,gy-38,4,6,"#8aa6b8");
 }
 function drawGZGuangzhouTower(ctx,x,gy){
   rect(ctx,x-15,gy-4,30,4,"#c85145");
@@ -7849,17 +7896,21 @@ const LANDMARKS_RAW=[
       rect(ctx,bx,gy-bh,bw,3,"#b9d1c6");
       for(let wy=gy-bh+7;wy<gy-8;wy+=10) for(let wx=bx+6;wx<bx+bw-6;wx+=10) rect(ctx,wx,wy,4,5,"#f4fbf6");
     }
-    // Forest 示意图像素化：蛋糕树、花树、小芽人铺满背景
-    [16,70,128,196,266,330,402,456].forEach((x,i)=>drawForestCakeTree(ctx,x,gy,.82,i));
-    [42,100,162,232,298,366,430].forEach((x,i)=>drawForestFlower(ctx,x,gy,.8,i));
-    [28,150,246,352,420].forEach((x,i)=>drawForestBud(ctx,x,gy,.7,i));
+    // 远景淡绿灌木带，铺满地平线
+    ctx.fillStyle="rgba(120,180,110,.28)";
+    for(let x=8;x<W;x+=22){ ctx.beginPath();ctx.ellipse(x,gy-14,12,6,0,0,7);ctx.fill(); }
+    // Forest 示意图像素化：蛋糕树、绒球花、小芽人与巧克力蛋糕铺满背景
+    [14,66,124,182,240,298,356,414,458].forEach((x,i)=>drawForestCakeTree(ctx,x,gy,.72,i));
+    [40,96,154,212,270,328,386,438].forEach((x,i)=>drawForestFlower(ctx,x,gy,.75,i));
+    [26,110,168,226,286,344,402,452].forEach((x,i)=>drawForestBud(ctx,x,gy,.65,i));
+    [92,352].forEach((x,i)=>drawForestChocolateCake(ctx,x,gy,.8,i));
     // 六大地标全部落在路面上
-    drawGZZhenHaiLou(ctx,52,gy);
-    drawGZZhongshanHall(ctx,138,gy);
-    drawGZChenClan(ctx,222,gy);
-    drawGZFiveGoats(ctx,298,gy);
-    drawGZGrandTheater(ctx,374,gy);
-    drawGZGuangzhouTower(ctx,446,gy);
+    drawGZZhenHaiLou(ctx,46,gy);
+    drawGZZhongshanHall(ctx,128,gy);
+    drawGZChenClan(ctx,210,gy);
+    drawGZFiveGoats(ctx,288,gy);
+    drawGZGrandTheater(ctx,364,gy);
+    drawGZGuangzhouTower(ctx,440,gy);
     ctx.fillStyle="rgba(38,32,24,.72)";roundRectFill(ctx,170,10,140,18,9);
     ctx.fillStyle="#fff4d8";ctx.font="bold 9px 'Noto Sans SC'";ctx.textAlign="center";
     ctx.fillText("广州六大地标 · 城市街道",240,23);
