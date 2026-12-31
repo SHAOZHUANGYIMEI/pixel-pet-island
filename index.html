@@ -7399,6 +7399,127 @@ function drawArctic(ctx,W,H,gy){
   ctx.fillText("北极 · 北极熊与科考站",240,44);
 }
 
+/* ---------- 广州 · 参考 Forest 示意图的像素蛋糕树与花树 ---------- */
+function drawForestCakeTree(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const palette=[["#9b59b6","#58b368","#f479b0"],["#f6c945","#58b368","#9b59b6"],["#ef7d36","#f479b0","#58b368"],["#58b368","#f6c945","#f479b0"]][variant%4];
+  // 条纹树干
+  rect(ctx,-3,-27,6,27,"#9b5a2f");
+  ctx.strokeStyle="#6f3a1e";ctx.lineWidth=1;
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-3,-24+i*7);ctx.lineTo(3,-19+i*7);ctx.stroke();}
+  // 三层蛋糕树冠
+  const tiers=[{w:32,y:-33,h:14,c:palette[0]},{w:26,y:-45,h:12,c:palette[1]},{w:20,y:-55,h:11,c:palette[2]}];
+  tiers.forEach(t=>{
+    ctx.fillStyle=t.c;ctx.beginPath();ctx.ellipse(0,t.y+t.h/2,t.w/2,t.h/2,0,0,7);ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.20)";ctx.fillRect(-t.w/2+3,t.y+3,t.w-6,2);
+    ctx.fillStyle="rgba(60,35,20,.18)";ctx.fillRect(-t.w/2+2,t.y+t.h-3,t.w-4,2);
+  });
+  ctx.fillStyle="#f47d27";ctx.beginPath();ctx.arc(0,-59,3.5,0,7);ctx.fill();
+  ctx.fillStyle="#58a856";ctx.fillRect(1,-63,4,2);
+  ctx.restore();
+}
+function drawForestFlower(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  const head=variant%2?"#f7a6c7":"#fff1f5";
+  ctx.strokeStyle="#3f8a46";ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-18);ctx.stroke();
+  rect(ctx,-7,-8,5,3,"#58a856");rect(ctx,2,-11,5,3,"#58a856");
+  ctx.fillStyle="#58a856";
+  ctx.beginPath();ctx.ellipse(-4,-8,4,2,-.4,0,7);ctx.ellipse(4,-11,4,2,.4,0,7);ctx.fill();
+  ctx.fillStyle=head;
+  [[0,-20],[-5,-17],[5,-17],[-3,-23],[3,-23]].forEach(b=>{ctx.beginPath();ctx.arc(b[0],b[1],3.6,0,7);ctx.fill();});
+  ctx.fillStyle="#f479b0";ctx.beginPath();ctx.arc(0,-20,1.8,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawForestBud(ctx,x,gy,s,variant){
+  s=s||1;variant=variant||0;
+  ctx.save();ctx.translate(x,gy);ctx.scale(s,s);
+  rect(ctx,-3,-16,6,16,"#c46a2f");
+  ctx.strokeStyle="#7a3a1e";ctx.lineWidth=1;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-3,-14+i*6);ctx.lineTo(3,-10+i*6);ctx.stroke();}
+  ctx.fillStyle="#4a2b1c";ctx.beginPath();ctx.arc(0,-22,6,0,7);ctx.fill();
+  ctx.fillStyle="#f2d7b6";ctx.beginPath();ctx.ellipse(0,-20,3.5,3,0,0,7);ctx.fill();
+  ctx.fillStyle="#2b1a12";ctx.fillRect(-2,-23,1.5,1.5);ctx.fillRect(1,-23,1.5,1.5);
+  ctx.restore();
+}
+
+/* ---------- 广州六大地标 ---------- */
+function drawGZZhongshanHall(ctx,cx,gy){
+  rect(ctx,cx-40,gy-4,80,4,"#c7c2b8");
+  rect(ctx,cx-34,gy-18,68,14,"#f3d98a");
+  [-28,-14,0,14,28].forEach(dx=>rect(ctx,cx+dx-2,gy-18,4,14,"#c33b2f"));
+  imperialRoof(ctx,cx,gy-21,76,13,"#4387b8","#1f4f72");
+  rect(ctx,cx-24,gy-33,48,10,"#f7e6b8");
+  [-16,-5,6,17].forEach(dx=>rect(ctx,cx+dx-2,gy-31,4,6,"#79b6d6"));
+  imperialRoof(ctx,cx,gy-35,54,11,"#5495c6","#1f4f72");
+  rect(ctx,cx-1,gy-42,2,7,"#285f88");
+  ctx.fillStyle="#d83b32";ctx.beginPath();ctx.arc(cx,gy-43,1.8,0,7);ctx.fill();
+  // 门前小雕像
+  rect(ctx,cx-2,gy-10,4,8,"#6f6a62");
+  ctx.fillStyle="#8a857d";ctx.beginPath();ctx.arc(cx,gy-12,3,0,7);ctx.fill();
+}
+function drawGZChenClan(ctx,cx,gy){
+  rect(ctx,cx-36,gy-4,72,4,"#bdb6aa");
+  rect(ctx,cx-30,gy-18,60,14,"#e7e2d6");
+  rect(ctx,cx-8,gy-16,16,12,"#2b2622");
+  rect(ctx,cx-1,gy-16,2,12,"#7a1f16");
+  imperialRoof(ctx,cx,gy-21,70,13,"#8a8f94","#33383c");
+  rect(ctx,cx-24,gy-20,10,12,"#f5efe4");rect(ctx,cx+14,gy-20,10,12,"#f5efe4");
+  ctx.fillStyle="#d8c6a8";ctx.beginPath();ctx.arc(cx-28,gy-6,4,0,7);ctx.arc(cx+28,gy-6,4,0,7);ctx.fill();
+  ctx.fillStyle="#6f6a62";ctx.fillRect(cx-29,gy-8,2,5);ctx.fillRect(cx+27,gy-8,2,5);
+}
+function drawGZFiveGoats(ctx,cx,gy){
+  ctx.fillStyle="#d9c39a";ctx.beginPath();ctx.ellipse(cx,gy-6,30,7,0,0,7);ctx.fill();
+  ctx.fillStyle="#b89f72";ctx.beginPath();ctx.ellipse(cx-12,gy-4,12,4,0,0,7);ctx.ellipse(cx+14,gy-3,11,4,0,0,7);ctx.fill();
+  function goat(dx,dy,s,flip){
+    ctx.save();ctx.translate(cx+dx,gy+dy);ctx.scale((flip?-1:1)*s,s);
+    ctx.fillStyle="#e8d3a6";
+    ctx.beginPath();ctx.ellipse(0,-9,11,7,0,0,7);ctx.fill();
+    rect(ctx,2,-18,5,10,"#e8d3a6");
+    ctx.beginPath();ctx.arc(7,-20,4,0,7);ctx.fill();
+    ctx.strokeStyle="#8a642f";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(5,-23);ctx.lineTo(2,-27);ctx.moveTo(8,-23);ctx.lineTo(11,-27);ctx.stroke();
+    rect(ctx,-8,-3,3,3,"#8a642f");rect(ctx,-3,-3,3,3,"#8a642f");rect(ctx,3,-3,3,3,"#8a642f");rect(ctx,8,-3,3,3,"#8a642f");
+    ctx.restore();
+  }
+  goat(0,-2,1,false);goat(-17,-1,0.7,false);goat(17,-1,0.7,true);goat(-7,1,0.55,true);goat(8,1,0.55,false);
+}
+function drawGZZhenHaiLou(ctx,cx,gy){
+  for(let i=0;i<5;i++){
+    const w=50-i*4,y=gy-6-i*10;
+    rect(ctx,cx-w/2,y,w,10,"#c33b2f");
+    rect(ctx,cx-w/2-2,y-2,w+4,3,"#4f9b63");
+    rect(ctx,cx-6,y+2,4,5,"#35261f");rect(ctx,cx+2,y+2,4,5,"#35261f");
+  }
+  rect(ctx,cx-2,gy-58,4,6,"#4f9b63");
+}
+function drawGZGrandTheater(ctx,cx,gy){
+  rect(ctx,cx-34,gy-5,68,5,"#79b95a");
+  ctx.fillStyle="#f1eee6";
+  ctx.beginPath();ctx.moveTo(cx-32,gy-6);ctx.lineTo(cx-20,gy-28);ctx.lineTo(cx+22,gy-28);ctx.lineTo(cx+34,gy-6);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#69b7e8";
+  ctx.beginPath();ctx.moveTo(cx-18,gy-24);ctx.lineTo(cx-8,gy-8);ctx.lineTo(cx+18,gy-8);ctx.lineTo(cx+12,gy-24);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#3f7896";ctx.lineWidth=1;
+  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(cx-18+i*8,gy-24);ctx.lineTo(cx-10+i*8,gy-8);ctx.stroke();}
+  rect(ctx,cx+18,gy-32,10,24,"#d8e2ea");
+  rect(ctx,cx+21,gy-38,4,6,"#8aa6b8");
+}
+function drawGZGuangzhouTower(ctx,x,gy){
+  rect(ctx,x-15,gy-4,30,4,"#c85145");
+  ctx.fillStyle="#69b7e8";
+  ctx.beginPath();ctx.moveTo(x-12,gy);ctx.quadraticCurveTo(x-8,gy-35,x-5,gy-70);ctx.lineTo(x+5,gy-70);ctx.quadraticCurveTo(x+8,gy-35,x+12,gy);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(20,73,110,.55)";ctx.lineWidth=1;
+  for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(x+i*4,gy);ctx.lineTo(x+i*2,gy-70);ctx.stroke();}
+  for(let y=gy-12;y>gy-66;y-=10){
+    ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+4,y-8);ctx.moveTo(x+10,y);ctx.lineTo(x-4,y-8);ctx.stroke();
+  }
+  rect(ctx,x-1,gy-82,2,12,"#285f88");
+  ctx.fillStyle="#d83b32";ctx.beginPath();ctx.arc(x,gy-83,2,0,7);ctx.fill();
+}
+
 const LANDMARKS_RAW=[
   {name:"北京故宫", terrain:TERRAIN.STREET, draw(ctx,W,H,gy){
     const bjSky=ctx.createLinearGradient(0,0,0,gy);bjSky.addColorStop(0,"#b9dcf0");bjSky.addColorStop(1,"#f1e4c8");ctx.fillStyle=bjSky;ctx.fillRect(0,0,W,gy);
@@ -7716,10 +7837,37 @@ const LANDMARKS_RAW=[
   }},
   {name:"南极冰原·企鹅与冰山", terrain:TERRAIN.STREET, tag:"冰原", draw(ctx,W,H,gy){ drawAntarctica(ctx,W,H,gy); }},
   {name:"北极冰原·北极熊科考站", terrain:TERRAIN.STREET, tag:"冰原", draw(ctx,W,H,gy){ drawArctic(ctx,W,H,gy); }},
-  {name:"美国加州·海岸日落", terrain:TERRAIN.STREET, draw(ctx,W,H,gy){ WORLD_VIEWS.california(ctx,W,H,gy); }}
+  {name:"美国加州·海岸日落", terrain:TERRAIN.STREET, draw(ctx,W,H,gy){ WORLD_VIEWS.california(ctx,W,H,gy); }},
+  {name:"广州城市地标", terrain:TERRAIN.STREET, tag:"广州", draw(ctx,W,H,gy){
+    const sky=ctx.createLinearGradient(0,0,0,gy);
+    sky.addColorStop(0,"#bfe6f5");sky.addColorStop(.7,"#eef7f1");sky.addColorStop(1,"#f6efd8");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,gy+2);
+    // 远景淡色城市轮廓铺满背景
+    for(let i=0;i<9;i++){
+      const bx=i*56-10, bh=22+(i%3)*14, bw=36+(i%2)*12;
+      rect(ctx,bx,gy-bh,bw,bh,"#d7e6df");
+      rect(ctx,bx,gy-bh,bw,3,"#b9d1c6");
+      for(let wy=gy-bh+7;wy<gy-8;wy+=10) for(let wx=bx+6;wx<bx+bw-6;wx+=10) rect(ctx,wx,wy,4,5,"#f4fbf6");
+    }
+    // Forest 示意图像素化：蛋糕树、花树、小芽人铺满背景
+    [16,70,128,196,266,330,402,456].forEach((x,i)=>drawForestCakeTree(ctx,x,gy,.82,i));
+    [42,100,162,232,298,366,430].forEach((x,i)=>drawForestFlower(ctx,x,gy,.8,i));
+    [28,150,246,352,420].forEach((x,i)=>drawForestBud(ctx,x,gy,.7,i));
+    // 六大地标全部落在路面上
+    drawGZZhenHaiLou(ctx,52,gy);
+    drawGZZhongshanHall(ctx,138,gy);
+    drawGZChenClan(ctx,222,gy);
+    drawGZFiveGoats(ctx,298,gy);
+    drawGZGrandTheater(ctx,374,gy);
+    drawGZGuangzhouTower(ctx,446,gy);
+    ctx.fillStyle="rgba(38,32,24,.72)";roundRectFill(ctx,170,10,140,18,9);
+    ctx.fillStyle="#fff4d8";ctx.font="bold 9px 'Noto Sans SC'";ctx.textAlign="center";
+    ctx.fillText("广州六大地标 · 城市街道",240,23);
+    ctx.textAlign="left";
+  }}
 ];
 // 第11关纽约之后接加州；东京、英国、非洲、南极、北极依次后移。
-const LANDMARK_ORDER=[0,1,2,3,4,5,6,7,8,9,10,16,11,12,13,14,15];
+const LANDMARK_ORDER=[0,1,2,3,4,5,6,7,8,9,10,16,11,12,13,14,15,17];
 const LANDMARKS=LANDMARK_ORDER.map(i=>LANDMARKS_RAW[i]);
 const LANDMARK_ORDER_VERSION=3;
 function migrateLandmarkOrderIndex(i,fromVersion){
