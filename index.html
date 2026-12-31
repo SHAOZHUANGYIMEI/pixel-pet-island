@@ -1514,12 +1514,12 @@ const HOME_W=480, HOME_H=220, HOME_GY=202;
 const PAGES=[{id:"front",name:"前院"},{id:"main",name:"后院"},{id:"east",name:"东跨院"},{id:"west",name:"西跨院"},{id:"farm",name:"开心农场"}];
 const POND_RECT={east:{x:270,y:181,w:172,h:31},west:{x:224,y:176,w:244,h:42}};
 const WATER_CARE_SCENES={main:"假山池水",east:"东院池塘",west:"西院水潭"};
-const ROOM_IDS=["hall","bedroom","kitchen","study","tea","guest","treehouse"];
+const ROOM_IDS=["hall","bedroom","kitchen","study","tea","guest","treehouse","tingyu"];
 let pageIndex=0;
 let homeScene="front";     // 当前场景：院落页 id 或房间 id
 let homeReturn="main";     // 从房间返回的院落页
 let homeZone="main";       // 兼容旧逻辑
-const home={player:{x:240,y:790,tx:240,ty:790,dir:1,walk:0},frontWalkDir:"up",follow:[],sleeping:false,sleepT:0,raf:null,last:0,time:0,hot:[],boating:false,rideType:"boat",boat:{x:350,y:196,tx:350,ty:196,dist:0,moving:false,vx:0,depth:.5,depthT:.5,throttle:0},keys:{},fx:[],guestFloor:1,teaTarget:0,tvChannel:0,tvOn:true,eat:null,kite:{active:false,variant:0,x:240,y:72,tx:240,ty:72}};
+const home={player:{x:240,y:790,tx:240,ty:790,dir:1,walk:0},frontWalkDir:"up",follow:[],sleeping:false,sleepT:0,raf:null,last:0,time:0,hot:[],boating:false,rideType:"boat",boat:{x:350,y:196,tx:350,ty:196,dist:0,moving:false,vx:0,depth:.5,depthT:.5,throttle:0},keys:{},fx:[],guestFloor:1,teaTarget:0,tvChannel:0,tvOn:true,eat:null,kite:{active:false,variant:0,x:240,y:72,tx:240,ty:72},luxun:null,luxunTalk:false};
 
 /* ---------- 建筑构件：黑瓦翘角 + 红墙金饰 ---------- */
 function drawUpturnRoof(ctx,cx,eaveY,w,rh){
@@ -2573,7 +2573,7 @@ const FRONT_HALLS=[
   {id:"guest",side:"left",y:724,name:"迎宾厢",to:"guest",page:"front",desc:"客房小楼，上下两层都有柔软床铺和衣柜。"},
   {id:"tea",side:"right",y:724,name:"煮茶厢",to:"tea",page:"front",desc:"茶房里有两套茶具，可坐下慢慢品茶。"},
   {id:"shop",side:"left",y:610,name:"商肆楼",shop:true,desc:"三层水墨商肆，苹果、食材和伙伴都在这里。"},
-  {id:"tingyu",side:"right",y:610,name:"听雨厢",desc:"檐下听雨、煮茶读书的安静厢房，陈设还在慢慢添置。"},
+  {id:"tingyu",side:"right",y:610,name:"听雨厢",to:"tingyu",page:"front",desc:"檐下听雨、煮茶读书的安静厢房，鲁迅常在这里小坐。"},
   {id:"mulan",side:"left",y:496,name:"沐兰厢",desc:"窗前种着兰草，日后会布置成带衣柜的更衣厢房。"},
   {id:"zhuying",side:"right",y:496,name:"竹影斋",desc:"竹影映在窗纸上，是预留的书房与手作小厢。"},
   {id:"wangshu",side:"left",y:382,name:"望舒厢",desc:"名字取自望月之神，夜里能看见长廊尽头的月色。"},
@@ -4022,6 +4022,7 @@ const ROOM_CFG={
   study:{name:"西书房",wall:"#e8e2d2",floor:"#a87a4e",furn:["shelf","desk","plant","window","lantern"]},
   tea:{name:"茶房",wall:"#efe4cf",floor:"#a87548",furn:["window","lantern"]},
   guest:{name:"客房",wall:"#ece1d2",floor:"#b38355",furn:["window","lantern"]},
+  tingyu:{name:"听雨厢",wall:"#e7e1d5",floor:"#9f734b",furn:["lantern"]},
   treehouse:{name:"古风树屋",wall:"#7a5234",floor:"#6b4527",furn:[]}
 };
 function drawTreehouseInterior(ctx){
@@ -4064,6 +4065,50 @@ function drawTreehouseInterior(ctx){
   rect(ctx,28,18,16,24,"#b92c22");rect(ctx,32,14,8,5,"#23232b");
   rect(ctx,436,18,16,24,"#b92c22");rect(ctx,440,14,8,5,"#23232b");
 }
+function drawTingyuInterior(ctx){
+  const t=home.time||0;
+  const wins=[[54,38,92,64],[334,38,92,64]];
+  wins.forEach(([x,y,w,h],wi)=>{
+    rect(ctx,x,y,w,h,"#d9e6e8");
+    ctx.save();
+    ctx.beginPath();ctx.rect(x+3,y+3,w-6,h-6);ctx.clip();
+    ctx.strokeStyle="rgba(74,111,130,.34)";ctx.lineWidth=1.2;ctx.lineCap="round";
+    for(let i=0;i<16;i++){
+      const rx=x+8+((i*23+wi*11)%(w-14));
+      const ry=y+4+((t*38+i*17)%(h+18))-9;
+      ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-3,ry+9);ctx.stroke();
+    }
+    ctx.fillStyle="rgba(255,255,255,.22)";ctx.fillRect(x+8,y+8,w*.32,h-16);
+    ctx.restore();
+    ctx.strokeStyle="#5a3a24";ctx.lineWidth=4;ctx.strokeRect(x,y,w,h);
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(x+w/2,y);ctx.lineTo(x+w/2,y+h);
+    ctx.moveTo(x,y+h/2);ctx.lineTo(x+w,y+h/2);
+    ctx.stroke();
+  });
+  // 左侧书架
+  rect(ctx,34,68,64,64,"#704729");
+  rect(ctx,39,73,54,54,"#8a5a35");
+  for(let row=0;row<3;row++){
+    const yy=77+row*17;
+    ["#315a8a","#8a3b32","#d6b35c","#4f7d46","#6b4a78"].forEach((c,i)=>{
+      rect(ctx,43+i*10,yy+(i%2?2:0),7,12-(i%2?2:0),c);
+    });
+    rect(ctx,40,90+row*17,52,3,"#5a3520");
+  }
+  // 中央茶案
+  rect(ctx,164,136,152,10,"#9a663d");
+  rect(ctx,170,146,10,24,"#6b4226");rect(ctx,300,146,10,24,"#6b4226");
+  ctx.fillStyle="#6b4226";ctx.beginPath();ctx.ellipse(238,132,12,5,0,0,7);ctx.fill();
+  rect(ctx,228,126,20,8,"#7a4f30");
+  ctx.strokeStyle="#6b4226";ctx.lineWidth=2;ctx.beginPath();ctx.arc(250,129,4,-1.2,1.2);ctx.stroke();
+  ctx.fillStyle="#f2e6c8";ctx.beginPath();ctx.arc(202,132,4,0,7);ctx.arc(274,132,4,0,7);ctx.fill();
+  // 雨打芭蕉的一点绿意
+  ctx.fillStyle="#4f8a58";
+  ctx.beginPath();ctx.ellipse(424,142,18,7,-.45,0,7);ctx.ellipse(444,150,15,6,.35,0,7);ctx.fill();
+  ctx.strokeStyle="#35633d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(432,158);ctx.quadraticCurveTo(430,146,424,139);ctx.stroke();
+}
 function drawRoom(ctx,id){
   const cfg=ROOM_CFG[id]||ROOM_CFG.hall;
   const hall=id==="hall";
@@ -4083,7 +4128,7 @@ function drawRoom(ctx,id){
   ctx.fillText("出门",240,100);
   // 家具
   const f=cfg.furn||[];
-  const special=id==="tea"||id==="guest"||id==="treehouse";
+  const special=id==="tea"||id==="guest"||id==="treehouse"||id==="tingyu";
   if(id==="tea"){
     drawTeaSet(ctx,88,143,0);
     drawTeaSet(ctx,306,143,1);
@@ -4092,6 +4137,8 @@ function drawRoom(ctx,id){
     drawGuestRoomInterior(ctx);
   }else if(id==="treehouse"){
     drawTreehouseInterior(ctx);
+  }else if(id==="tingyu"){
+    drawTingyuInterior(ctx);
   }else if(hall){
     drawHallInterior(ctx);
   }
@@ -4411,12 +4458,143 @@ function updateHome(dt){
     home.follow.forEach(f=>{ f.tx=prev.x-trailDir*38; f.ty=prev.y; moveToward(f,f.tx,f.ty,1.05); prev={x:f.x,y:f.y}; });
   }
   updateHens(fdt);
+  updateLuXun(fdt);
 }
 function drawGIRL(ctx,x,y,lying){
   const ox=Math.round(x-16), oy=Math.round(y-28);
   if(lying) drawMatrix(ctx,GIRL.art,GIRL.colors,ox,oy+10,2);
   else drawMatrix(ctx,GIRL.art,GIRL.colors,ox,oy,2);
 }
+
+/* ---------- 鲁迅像素小人：短发、一字胡、深色长衫 ---------- */
+function buildLuXunArt(){
+  const W=16,H=20;
+  const g=Array.from({length:H},()=>Array(W).fill("."));
+  const set=(x,y,c)=>{ x=Math.round(x);y=Math.round(y); if(x>=0&&x<W&&y>=0&&y<H) g[y][x]=c; };
+  const fill=(x0,y0,x1,y1,c)=>{ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) set(x,y,c); };
+  const ellipse=(cx,cy,rx,ry,c)=>{
+    for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){
+      for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+        const dx=(x-cx)/rx,dy=(y-cy)/ry;
+        if(dx*dx+dy*dy<=1) set(x,y,c);
+      }
+    }
+  };
+  ellipse(8,4.7,5.15,4.7,"H");
+  ellipse(8.2,6.25,4.15,3.55,"F");
+  fill(3,5,4,8,"H");fill(12,5,12,8,"H");
+  [[5,3],[7,2],[9,3],[11,4]].forEach(([x,y])=>set(x,y,"h"));
+  set(6,6,"E");set(10,6,"E");
+  fill(5,8,10,8,"M");set(4,8,"M");set(11,8,"M");
+  fill(7,9,9,10,"F");
+  fill(5,11,10,12,"R");
+  fill(3,13,12,17,"R");
+  fill(2,13,3,16,"R");fill(12,13,13,16,"R");
+  set(2,17,"F");set(13,17,"F");
+  set(6,12,"C");set(9,12,"C");set(7,13,"C");set(8,13,"C");
+  fill(4,18,7,18,"R");fill(9,18,12,18,"R");
+  fill(4,19,6,19,"S");fill(10,19,12,19,"S");
+  return g.map(r=>r.join(""));
+}
+const LU_XUN={
+  colors:{H:"#211d1a",h:"#4a4038",F:"#e7c19b",E:"#241b16",M:"#33231b",R:"#20242d",C:"#e7ddcb",S:"#111111"},
+  art:buildLuXunArt()
+};
+const LU_XUN_QUOTE="世界上本没有路，走的人多了，也便有了路。";
+const LU_XUN_OUTDOORS=["front","main","east","west"];
+const LU_XUN_SCENE_NAMES={front:"前院长廊",main:"后院",east:"东跨院",west:"西跨院",tingyu:"听雨厢"};
+function luXunBounds(scene){
+  if(scene==="front") return {x0:190,x1:292,y0:128,y1:760};
+  if(scene==="main") return {x0:96,x1:356,y0:190,y1:205};
+  if(scene==="east") return {x0:122,x1:246,y0:194,y1:206};
+  if(scene==="west") return {x0:72,x1:202,y0:196,y1:207};
+  if(scene==="tingyu") return {x0:286,x1:392,y0:170,y1:190};
+  return null;
+}
+function createLuXunState(){
+  const scene=Math.random()<0.65?"tingyu":LU_XUN_OUTDOORS[Math.floor(Math.random()*LU_XUN_OUTDOORS.length)];
+  const b=luXunBounds(scene);
+  const x=(b.x0+b.x1)/2,y=(b.y0+b.y1)/2;
+  return {scene,x,y,tx:x,ty:y,dir:1,walk:0,pause:.8+Math.random()*2.2};
+}
+function ensureLuXun(){
+  if(!home.luxun) home.luxun=createLuXunState();
+  return home.luxun;
+}
+function placeLuXun(scene){
+  const lx=ensureLuXun(),b=luXunBounds(scene)||luXunBounds("tingyu");
+  lx.scene=scene;
+  lx.x=lx.tx=(b.x0+b.x1)/2;
+  lx.y=lx.ty=(b.y0+b.y1)/2;
+  lx.walk=0;lx.pause=.8+Math.random()*1.8;
+  return lx;
+}
+function updateLuXun(fdt){
+  const lx=ensureLuXun();
+  if(home.luxunTalk||lx.scene!==homeScene) return;
+  const b=luXunBounds(homeScene);
+  if(!b) return;
+  lx.pause-=fdt;
+  if(Math.hypot(lx.tx-lx.x,lx.ty-lx.y)>1.2){
+    moveToward(lx,lx.tx,lx.ty,28*fdt);
+  }else{
+    lx.walk=0;
+    if(lx.pause<=0){
+      lx.tx=b.x0+Math.random()*(b.x1-b.x0);
+      lx.ty=b.y0+Math.random()*(b.y1-b.y0);
+      lx.pause=1.4+Math.random()*2.8;
+    }
+  }
+}
+function drawLuXun(ctx){
+  const lx=ensureLuXun();
+  if(lx.scene!==homeScene||home.luxunTalk) return;
+  if(!luXunBounds(homeScene)) return;
+  const bob=lx.walk?Math.abs(Math.sin(home.time*9))*1.4:Math.sin(home.time*2.2)*.5;
+  ctx.save();
+  ctx.translate(Math.round(lx.x),Math.round(lx.y+bob));
+  ctx.scale(lx.dir<0?-1:1,1);
+  drawMatrix(ctx,LU_XUN.art,LU_XUN.colors,-16,-38,2);
+  ctx.restore();
+  ctx.fillStyle="rgba(45,32,22,.80)";roundRectFill(ctx,lx.x-17,lx.y-53,34,13,6);
+  ctx.fillStyle="#f7e9c8";ctx.font="bold 8px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("鲁迅",lx.x,lx.y-46.5);ctx.textBaseline="alphabetic";
+  home.hot.push({luxun:true,x:lx.x-18,y:lx.y-54,w:36,h:56});
+}
+function openLuXunDialog(){
+  home.luxunTalk=true;
+}
+function wrapCanvasText(ctx,text,maxWidth){
+  const lines=[];let line="";
+  Array.from(text).forEach(ch=>{
+    if(ctx.measureText(line+ch).width>maxWidth&&line){ lines.push(line);line=ch; }
+    else line+=ch;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function drawLuXunDialog(ctx){
+  if(!home.luxunTalk) return;
+  const W=ctx.canvas.width,H=ctx.canvas.height;
+  ctx.fillStyle="rgba(24,20,16,.48)";ctx.fillRect(0,0,W,H);
+  const boxH=H>=260?104:92, boxY=H-boxH-12;
+  ctx.fillStyle="rgba(42,30,22,.96)";roundRectFill(ctx,24,boxY,W-48,boxH,12);
+  ctx.strokeStyle="#d8b86a";ctx.lineWidth=2;roundRectStroke(ctx,24,boxY,W-48,boxH,12);
+  ctx.save();
+  ctx.beginPath();ctx.rect(38,boxY+14,54,64);ctx.clip();
+  ctx.fillStyle="#e8dcc6";ctx.fillRect(38,boxY+14,54,64);
+  drawMatrix(ctx,LU_XUN.art,LU_XUN.colors,45,boxY+18,3);
+  ctx.restore();
+  ctx.fillStyle="#f3d488";ctx.font="bold 13px 'Noto Sans SC'";ctx.textAlign="left";
+  ctx.fillText("鲁迅",108,boxY+25);
+  ctx.fillStyle="#fff3d2";ctx.font="12px 'Noto Sans SC'";
+  const lines=wrapCanvasText(ctx,LU_XUN_QUOTE,W-140);
+  lines.forEach((s,i)=>ctx.fillText(s,108,boxY+47+i*20));
+  ctx.fillStyle="rgba(255,243,210,.72)";ctx.font="9px 'Noto Sans SC'";ctx.textAlign="right";
+  ctx.fillText("点击任意处继续",W-42,boxY+boxH-12);
+  ctx.textAlign="center";
+}
+
 const HOME_PET_SCALE=1; // 主人像素角色为 2 倍，随行宠物缩到约主人的 50%
 const WAGGING_TAIL_PETS={
   cat:{color:"#c77a36",len:5,up:5,w:.0},
@@ -4578,6 +4756,7 @@ function drawHome(){
   ctx.save();
   ctx.translate(0,-camY);
   drawScene(ctx);
+  drawLuXun(ctx);
   if(home.sleeping){
     ctx.fillStyle="rgba(20,28,54,0.55)"; ctx.fillRect(0,camY,cv.width,cv.height);
     drawGIRL(ctx,home.player.x,home.player.y,true);
@@ -4596,6 +4775,7 @@ function drawHome(){
   ctx.restore();
   if(homeScene==="front") drawPageChrome(ctx);
   drawMinimap();
+  drawLuXunDialog(ctx);
 }
 function homeLoop(ts){
   if(!home.raf) return;
@@ -4620,12 +4800,13 @@ function placeParty(yy){
   });
 }
 function enterScene(id,back){
-  homePanelTab=null; home.bookDetail=null; home.fridgeOpen={}; if(home.kite&&home.kite.active) exitKite();
+  homePanelTab=null; home.bookDetail=null; home.fridgeOpen={}; home.luxunTalk=false; if(home.kite&&home.kite.active) exitKite();
   if(ROOM_IDS.includes(id)){
     if(homeScene==="front") home.frontY=home.player.y;
     homeReturn=back||PAGES[pageIndex].id;
     homeScene=id; homeZone=id; placeParty(id==="hall"?238:182);
     if(id==="guest") home.guestFloor=1;
+    if(id==="tingyu") placeLuXun("tingyu");
     showTip("进入了"+(ROOM_CFG[id]?ROOM_CFG[id].name:"房间"));
   }else{
     homeScene=PAGES.some(p=>p.id===id)?id:"main";
@@ -5464,6 +5645,7 @@ function startSleep(){
   drawHome();
 }
 function activateHomeHot(h,pt){
+  if(h.luxun){ openLuXunDialog(); return; }
   if(h.act==="prev"){ changePage(-1); return; }
   if(h.act==="next"){ changePage(1); return; }
   if(h.sleep){ startSleep(); return; }
@@ -5499,6 +5681,7 @@ function homePointer(e){
   const screenPt=canvasPoint(e);
   const camY=frontCamY();
   const pt={x:screenPt.x,y:screenPt.y+camY};
+  if(home.luxunTalk){ home.luxunTalk=false; return; }
   if(home.kite.active){ home.kite.tx=pt.x; home.kite.ty=pt.y; return; }
   if(home.boating){
     const q=boatBounds()||currentPond();
@@ -9066,6 +9249,7 @@ setInterval(()=>{
 /* ---------- 启动 ---------- */
 load();
 ensureFarmSystems();
+ensureLuXun();
 applyGirlOutfit();
 renderTopbar();
 renderHome();
