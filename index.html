@@ -2809,12 +2809,12 @@ const HOME_W=480, HOME_H=220, HOME_GY=202;
 const PAGES=[{id:"front",name:"前院"},{id:"main",name:"后院"},{id:"east",name:"东跨院"},{id:"west",name:"西跨院"},{id:"farm",name:"菜畦"},{id:"melon",name:"瓜田"},{id:"ranch",name:"meo农场"}];
 const POND_RECT={east:{x:270,y:181,w:172,h:31},west:{x:224,y:176,w:244,h:42}};
 const WATER_CARE_SCENES={main:"假山池水",east:"东院池塘",west:"西院水潭"};
-const ROOM_IDS=["hall","bedroom","kitchen","study","tea","guest","treehouse","tingyu","mulan","chaos","passage","baicao"];
+const ROOM_IDS=["hall","bedroom","kitchen","study","tea","guest","treehouse","tingyu","mulan","wangshu","chengtian","chaos","passage","baicao"];
 let pageIndex=0;
 let homeScene="front";     // 当前场景：院落页 id 或房间 id
 let homeReturn="main";     // 从房间返回的院落页
 let homeZone="main";       // 兼容旧逻辑
-const home={player:{x:240,y:790,tx:240,ty:790,dir:1,walk:0},frontWalkDir:"up",follow:[],sleeping:false,sleepT:0,raf:null,last:0,time:0,hot:[],boating:false,rideType:"boat",boat:{x:350,y:196,tx:350,ty:196,dist:0,moving:false,vx:0,depth:.5,depthT:.5,throttle:0},keys:{},fx:[],guestFloor:1,teaTarget:0,tvChannel:0,tvOn:true,eat:null,kite:{active:false,variant:0,x:240,y:72,tx:240,ty:72},luxun:null,luxunTalk:false,runtuAtMelon:Math.random()<.5,runtuUntil:0,shelfOpen:false,selectedWasher:0,wildCatch:null};
+const home={player:{x:240,y:790,tx:240,ty:790,dir:1,walk:0},frontWalkDir:"up",follow:[],sleeping:false,sleepT:0,raf:null,last:0,time:0,hot:[],boating:false,rideType:"boat",boat:{x:350,y:196,tx:350,ty:196,dist:0,moving:false,vx:0,depth:.5,depthT:.5,throttle:0},keys:{},fx:[],guestFloor:1,teaTarget:0,tvChannel:0,tvOn:true,eat:null,kite:{active:false,variant:0,x:240,y:72,tx:240,ty:72},luxun:null,luxunTalk:false,libai:null,libaiLine:null,chengtianLineV108:null,runtuAtMelon:Math.random()<.5,runtuUntil:0,shelfOpen:false,selectedWasher:0,wildCatch:null};
 
 /* ---------- 建筑构件：黑瓦翘角 + 红墙金饰 ---------- */
 function drawUpturnRoof(ctx,cx,eaveY,w,rh){
@@ -3985,7 +3985,7 @@ const FRONT_HALLS=[
   {id:"tingyu",side:"right",y:598,name:"听雨厢",to:"tingyu",page:"front",desc:"檐下听雨、煮茶读书的安静厢房，鲁迅常在这里小坐。"},
   {id:"mulan",side:"left",y:508,name:"沐兰厢",to:"mulan",page:"front",desc:"一层洗衣晾衣，二层四季成衣与衣柜。"},
   {id:"zhuying",side:"right",y:484,name:"竹影斋",desc:"竹影映在窗纸上，是预留的书房与手作小厢。"},
-  {id:"wangshu",side:"left",y:394,name:"望舒厢",desc:"名字取自望月之神，夜里能看见长廊尽头的月色。"},
+  {id:"wangshu",side:"left",y:394,name:"望舒厢",to:"wangshu",desc:"名字取自望月之神，夜里能看见长廊尽头的月色，李白常在此饮酒赏月。"},
   {id:"caiwei",side:"right",y:370,name:"采薇居",desc:"靠近菜畦与食材香的小厢，日后可做储物厨房。"},
   {id:"qiyun",side:"left",y:280,name:"栖云馆",desc:"高一点的厢房像栖在云边，廊下挂着新做的纸灯。"},
   {id:"zhegui",side:"right",y:256,name:"折桂厢",desc:"院中桂树开花时，香气会一直飘进这间厢房。"},
@@ -5085,7 +5085,9 @@ function drawCourt(ctx,id){
     drawOrchid(ctx,430,171,2.7);
     drawMiniTreehouse(ctx,386,114,.74);
     drawWelcomingPine(ctx,458,183,1.05);
+    drawChengtianRearGateV108(ctx,240,42);
     home.hot.push({treehouse:true,x:350,y:76,w:68,h:46,frontInfo:"古风树屋，建在后院参天蓬蓬树上。"});
+    home.hot.push({to:"chengtian",x:207,y:34,w:66,h:62,aria:"承天寺"});
     drawWildFowl(ctx,"main");
   }else if(id==="east"){
     drawWillow(ctx,232,181,2.05);
@@ -6130,6 +6132,8 @@ const ROOM_CFG={
   tea:{name:"茶房",wall:"#efe4cf",floor:"#a87548",furn:["window","lantern"]},
   guest:{name:"客房",wall:"#ece1d2",floor:"#b38355",furn:["window","lantern"]},
   tingyu:{name:"听雨厢",wall:"#e7e1d5",floor:"#9f734b",furn:["lantern"]},
+  wangshu:{name:"望舒厢",wall:"#e4e0ef",floor:"#92785f",furn:["lantern"]},
+  chengtian:{name:"承天寺",wall:"#172238",floor:"#26364c",furn:[]},
   treehouse:{name:"古风树屋",wall:"#7a5234",floor:"#6b4527",furn:[]},
   chaos:{name:"混沌裂隙",wall:"#171021",floor:"#241731",furn:[]},
   passage:{name:"书柜暗道",wall:"#07070a",floor:"#0b0b10",furn:[]},
@@ -6565,14 +6569,16 @@ function drawRoom(ctx,id){
   for(let y=164;y<H;y+=16) rect(ctx,0,y,HOME_W,1);
   // 后墙窗（部分房间）
   if(cfg.furn.includes("window")){ drawWindow(ctx,58,40,84,58); drawWindow(ctx,338,40,84,58); }
-  // 中央出口门
-  const door=drawDoor(ctx,240,150,30,44);
-  home.hot.push(Object.assign({to:"__back"},door));
-  ctx.fillStyle="#7a4f30";ctx.font="bold 10px 'Noto Sans SC'";ctx.textAlign="center";
-  ctx.fillText("出门",240,100);
+  // 中央出口门；承天寺为夜景庭院，使用左上角返回按钮，避免门热区压住人物。
+  if(id!=="chengtian"){
+    const door=drawDoor(ctx,240,150,30,44);
+    home.hot.push(Object.assign({to:"__back"},door));
+    ctx.fillStyle="#7a4f30";ctx.font="bold 10px 'Noto Sans SC'";ctx.textAlign="center";
+    ctx.fillText("出门",240,100);
+  }
   // 家具
   const f=cfg.furn||[];
-  const special=id==="tea"||id==="guest"||id==="treehouse"||id==="tingyu"||id==="mulan"||id==="chaos"||id==="passage";
+  const special=id==="tea"||id==="guest"||id==="treehouse"||id==="tingyu"||id==="mulan"||id==="wangshu"||id==="chengtian"||id==="chaos"||id==="passage";
   if(id==="tea"){
     drawTeaSet(ctx,88,143,0);
     drawTeaSet(ctx,306,143,1);
@@ -6589,6 +6595,10 @@ function drawRoom(ctx,id){
     drawSecretPassageV89(ctx);
   }else if(id==="mulan"){
     drawMulanInterior(ctx);
+  }else if(id==="wangshu"){
+    drawWangshuInteriorV108(ctx);
+  }else if(id==="chengtian"){
+    drawChengtianInteriorV108(ctx);
   }else if(hall){
     drawHallInterior(ctx);
   }
@@ -6930,6 +6940,7 @@ function updateHome(dt){
   }
   updateHens(fdt);
   updateLuXun(fdt);
+  updateLiBaiV108(fdt);
 }
 function drawGIRL(ctx,x,y,lying){
   const ox=Math.round(x-16), oy=Math.round(y-28);
@@ -7661,6 +7672,385 @@ function drawGirlPetTouch(ctx,z){
   ctx.strokeStyle="#9a6a48";ctx.lineWidth=1.1;ctx.stroke();
 }
 
+/* ================= v108：李白、望舒厢与承天寺夜游 ================= */
+const LIBAI_QUOTES_V108=[
+  ["举杯邀明月，","对影成三人。"],
+  ["长风破浪会有时，","直挂云帆济沧海。"],
+  ["天生我材必有用，","千金散尽还复来。"],
+  ["床前明月光，","疑是地上霜。"],
+  ["今人不见古时月，","今月曾经照古人。"],
+  ["我醉欲眠卿且去，","明朝有意抱琴来。"],
+  ["且乐生前一杯酒，","何须身后千载名？"],
+  ["明月出天山，","苍茫云海间。"]
+];
+const CHENGTIAN_DIALOG_V108=[
+  {who:"苏轼",lines:["元丰六年十月十二日夜，","解衣欲睡，月色入户，","欣然起行。"]},
+  {who:"苏轼",lines:["念无与为乐者，","遂至承天寺寻张怀民。"]},
+  {who:"张怀民",lines:["怀民亦未寝，","相与步于中庭。"]},
+  {who:"苏轼",lines:["庭下如积水空明，"]},
+  {who:"张怀民",lines:["水中藻、荇交横，","盖竹柏影也。"]},
+  {who:"苏轼",lines:["何夜无月？","何处无竹柏？"]},
+  {who:"二人",lines:["但少闲人如吾两人者耳。"]}
+];
+let libaiSpriteCacheV108=null;
+let sushiSpriteCacheV108=null;
+let huaiminSpriteCacheV108=null;
+function makePixelCanvasV108(w,h,paint){
+  const c=document.createElement("canvas");
+  c.width=w;c.height=h;
+  const g=c.getContext("2d");
+  g.imageSmoothingEnabled=false;
+  g.lineCap="round";g.lineJoin="round";
+  paint(g);
+  return c;
+}
+function getLiBaiSpriteV108(){
+  if(libaiSpriteCacheV108) return libaiSpriteCacheV108;
+  const K="#241915";
+  libaiSpriteCacheV108=makePixelCanvasV108(44,60,g=>{
+    // 软脚幞头飘带
+    g.strokeStyle=K;g.lineWidth=2;
+    g.beginPath();g.moveTo(14,10);g.quadraticCurveTo(6,6,2,12);g.stroke();
+    g.beginPath();g.moveTo(14,13);g.quadraticCurveTo(7,14,4,20);g.stroke();
+    // 宽袖长袍
+    g.fillStyle="#f5f1e7";g.strokeStyle=K;g.lineWidth=2;
+    g.beginPath();g.moveTo(14,25);g.quadraticCurveTo(22,22,30,25);g.lineTo(36,56);g.lineTo(8,56);g.closePath();g.fill();g.stroke();
+    // 衣纹、交领与腰带
+    g.strokeStyle="#b9c6d1";g.lineWidth=1.4;
+    g.beginPath();g.moveTo(15,31);g.lineTo(12,52);g.moveTo(29,31);g.lineTo(32,52);g.stroke();
+    g.strokeStyle=K;g.lineWidth=1.6;
+    g.beginPath();g.moveTo(17,25);g.lineTo(22,34);g.lineTo(27,25);g.stroke();
+    g.fillStyle="#dfe9ef";g.beginPath();g.moveTo(17,25);g.lineTo(22,34);g.lineTo(20,36);g.lineTo(14,27);g.closePath();g.fill();
+    g.fillStyle="#dfe9ef";g.beginPath();g.moveTo(27,25);g.lineTo(22,34);g.lineTo(24,36);g.lineTo(30,27);g.closePath();g.fill();
+    g.fillStyle="#a9362c";g.fillRect(12,37,20,3);
+    g.fillStyle="#d8a53c";g.fillRect(21,37,2,3);
+    // 右手与酒葫芦
+    g.strokeStyle=K;g.lineWidth=1.6;
+    g.beginPath();g.moveTo(29,31);g.quadraticCurveTo(34,34,35,39);g.stroke();
+    g.fillStyle="#f0c39b";g.beginPath();g.arc(35,39,2.1,0,7);g.fill();g.stroke();
+    g.fillStyle="#8a5a24";g.fillRect(35,39,2,3);
+    g.fillStyle="#e0a93f";g.beginPath();g.arc(36,47,4.2,0,7);g.fill();g.stroke();
+    g.beginPath();g.arc(36,42,2.8,0,7);g.fill();g.stroke();
+    g.fillStyle="#ffd978";g.fillRect(34,44,1.4,3);
+    // 耳朵与圆脸
+    g.fillStyle="#f0c39b";g.strokeStyle=K;g.lineWidth=1.8;
+    g.beginPath();g.arc(12.5,19,2.2,0,7);g.fill();g.stroke();
+    g.beginPath();g.arc(31.5,19,2.2,0,7);g.fill();g.stroke();
+    g.beginPath();g.arc(22,19,9.2,0,7);g.fill();g.stroke();
+    // 鬓发
+    g.fillStyle="#2a201b";
+    g.beginPath();g.arc(22,16,9.1,Math.PI*1.02,Math.PI*1.98);g.lineTo(30,18);g.quadraticCurveTo(22,13,14,18);g.closePath();g.fill();
+    g.fillRect(13,17,2,5);g.fillRect(29,17,2,5);
+    // 浅色软帽
+    g.fillStyle="#e7e1d3";g.strokeStyle=K;g.lineWidth=1.8;
+    g.beginPath();g.moveTo(12,12);g.quadraticCurveTo(22,2,32,12);g.lineTo(30,16);g.quadraticCurveTo(22,12,14,16);g.closePath();g.fill();g.stroke();
+    g.fillStyle="#cfc6b4";g.fillRect(12,12,20,3);
+    g.beginPath();g.arc(12,12,2,0,7);g.fill();g.stroke();
+    // 笑眼、张嘴与腮红
+    g.fillStyle=K;
+    g.beginPath();g.arc(18.5,20,1.25,0,7);g.arc(25.5,20,1.25,0,7);g.fill();
+    g.fillStyle="#7a2c22";g.beginPath();g.ellipse(22,24,2.5,1.9,0,0,7);g.fill();
+    g.fillStyle="#ef8b86";g.beginPath();g.ellipse(22,24.8,1.5,.7,0,0,7);g.fill();
+    g.fillStyle="rgba(232,116,116,.35)";g.beginPath();g.arc(15.5,23,1.8,0,7);g.arc(28.5,23,1.8,0,7);g.fill();
+  });
+  return libaiSpriteCacheV108;
+}
+function getSushiSpriteV108(){
+  if(sushiSpriteCacheV108) return sushiSpriteCacheV108;
+  const K="#171310";
+  sushiSpriteCacheV108=makePixelCanvasV108(52,68,g=>{
+    // 橙褐袍服与深色襟边
+    g.fillStyle="#c98243";g.strokeStyle=K;g.lineWidth=2;
+    g.beginPath();g.moveTo(15,37);g.quadraticCurveTo(26,33,37,37);g.lineTo(47,66);g.lineTo(5,66);g.closePath();g.fill();g.stroke();
+    g.fillStyle="#2b211c";g.beginPath();g.moveTo(15,37);g.lineTo(22,39);g.lineTo(18,66);g.lineTo(7,66);g.closePath();g.fill();
+    g.beginPath();g.moveTo(37,37);g.lineTo(30,39);g.lineTo(34,66);g.lineTo(45,66);g.closePath();g.fill();
+    g.strokeStyle="#f3e7d2";g.lineWidth=3;g.beginPath();g.moveTo(20,38);g.lineTo(26,50);g.lineTo(32,38);g.stroke();
+    g.strokeStyle=K;g.lineWidth=1.2;g.beginPath();g.moveTo(20,38);g.lineTo(26,50);g.lineTo(32,38);g.stroke();
+    // 脖颈、耳朵、脸
+    g.fillStyle="#e8b98e";g.fillRect(23,32,6,7);
+    g.strokeStyle=K;g.lineWidth=2;g.fillStyle="#f0c39b";
+    g.beginPath();g.arc(13,27,2.5,0,7);g.fill();g.stroke();
+    g.beginPath();g.arc(39,27,2.5,0,7);g.fill();g.stroke();
+    g.beginPath();g.ellipse(26,27,12,11,0,0,7);g.fill();g.stroke();
+    // 东坡高帽
+    g.fillStyle="#111116";g.strokeStyle=K;g.lineWidth=2;
+    g.beginPath();g.moveTo(11,18);g.lineTo(15,4);g.lineTo(37,4);g.lineTo(41,18);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(9,17);g.quadraticCurveTo(26,13,43,17);g.lineTo(41,24);g.quadraticCurveTo(26,21,11,24);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(12,22);g.quadraticCurveTo(6,27,8,34);g.lineTo(14,29);g.closePath();g.fill();
+    g.strokeStyle="rgba(255,255,255,.72)";g.lineWidth=1.2;
+    g.beginPath();g.moveTo(26,5);g.lineTo(26,20);g.moveTo(18,6);g.lineTo(23,19);g.moveTo(34,6);g.lineTo(29,19);g.stroke();
+    // 严肃眉眼、髭须与山羊胡
+    g.strokeStyle=K;g.lineWidth=2.2;
+    g.beginPath();g.moveTo(18,25);g.lineTo(23,26);g.moveTo(34,25);g.lineTo(29,26);g.stroke();
+    g.fillStyle=K;g.fillRect(19,29,2.4,3.2);g.fillRect(31,29,2.4,3.2);
+    g.strokeStyle="#5a3a2a";g.lineWidth=1.1;
+    g.beginPath();g.moveTo(22,35);g.quadraticCurveTo(24,34,26,35);g.quadraticCurveTo(28,34,30,35);g.stroke();
+    g.fillStyle="#171310";g.beginPath();g.moveTo(23,37);g.quadraticCurveTo(26,39,29,37);g.lineTo(28,47);g.quadraticCurveTo(26,51,24,47);g.closePath();g.fill();
+  });
+  return sushiSpriteCacheV108;
+}
+function getHuaiminSpriteV108(){
+  if(huaiminSpriteCacheV108) return huaiminSpriteCacheV108;
+  const K="#2b211c";
+  huaiminSpriteCacheV108=makePixelCanvasV108(48,62,g=>{
+    // 米色长袍
+    g.fillStyle="#c8b496";g.strokeStyle=K;g.lineWidth=2;
+    g.beginPath();g.moveTo(15,31);g.quadraticCurveTo(24,28,33,31);g.lineTo(40,58);g.lineTo(8,58);g.closePath();g.fill();g.stroke();
+    g.strokeStyle="rgba(91,70,48,.38)";g.lineWidth=1.3;
+    g.beginPath();g.moveTo(17,38);g.lineTo(13,55);g.moveTo(31,38);g.lineTo(35,55);g.stroke();
+    g.strokeStyle="#f4ead9";g.lineWidth=3;g.beginPath();g.moveTo(19,31);g.lineTo(24,42);g.lineTo(30,31);g.stroke();
+    g.fillStyle="#8a6a48";g.fillRect(14,42,22,3);
+    // 蓝书
+    g.fillStyle="#315a8a";g.strokeStyle=K;g.lineWidth=1.4;
+    g.fillRect(31,42,9,13);g.strokeRect(31,42,9,13);
+    g.strokeStyle="#d9e6f2";g.lineWidth=.8;g.beginPath();g.moveTo(33,44);g.lineTo(38,44);g.moveTo(33,47);g.lineTo(38,47);g.stroke();
+    // 鞋
+    g.fillStyle="#171310";g.beginPath();g.ellipse(16,58,5,2.2,0,0,7);g.ellipse(32,58,5,2.2,0,0,7);g.fill();
+    // 脸和耳朵
+    g.fillStyle="#f2c7a4";g.strokeStyle=K;g.lineWidth=2;
+    g.beginPath();g.arc(11,22,2.4,0,7);g.fill();g.stroke();
+    g.beginPath();g.arc(37,22,2.4,0,7);g.fill();g.stroke();
+    g.beginPath();g.ellipse(24,22,12,10.5,0,0,7);g.fill();g.stroke();
+    // 发髻和棕色发带
+    g.fillStyle="#241c18";g.beginPath();g.arc(24,10,5.2,0,7);g.fill();g.stroke();
+    g.beginPath();g.arc(24,18,11.4,Math.PI*1.03,Math.PI*1.97);g.quadraticCurveTo(31,17,34,22);g.quadraticCurveTo(24,14,14,22);g.closePath();g.fill();
+    g.fillStyle="#9a6a3e";g.fillRect(18,9,12,3);
+    g.beginPath();g.moveTo(30,10);g.lineTo(39,7);g.lineTo(36,13);g.lineTo(42,15);g.lineTo(32,14);g.closePath();g.fill();g.stroke();
+    // 不情愿的眉眼、腮红和撇嘴
+    g.strokeStyle=K;g.lineWidth=1.8;
+    g.beginPath();g.moveTo(17,21);g.lineTo(22,22);g.moveTo(31,22);g.lineTo(27,21);g.stroke();
+    g.fillStyle=K;g.fillRect(19,24,2,2.4);g.fillRect(27,24,2,2.4);
+    g.fillStyle="rgba(232,116,116,.38)";g.beginPath();g.arc(16,27,2.4,0,7);g.arc(32,27,2.4,0,7);g.fill();
+    g.strokeStyle="#7a4a3a";g.lineWidth=1.3;g.beginPath();g.moveTo(22,30);g.quadraticCurveTo(24,29,27,30);g.stroke();
+  });
+  return huaiminSpriteCacheV108;
+}
+function drawPixelCharacterV108(ctx,sprite,cx,bottom,h,dir){
+  const w=h*sprite.width/sprite.height;
+  ctx.save();
+  ctx.translate(Math.round(cx),Math.round(bottom));
+  if(dir&&dir<0) ctx.scale(-1,1);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(sprite,Math.round(-w/2),-h,Math.round(w),Math.round(h));
+  ctx.restore();
+}
+function liBaiBoundsV108(scene){
+  if(scene==="wangshu") return {x0:82,x1:398,y0:178,y1:208};
+  if(scene==="front") return {x0:150,x1:330,y0:92,y1:804};
+  if(scene==="melon") return {x0:42,x1:342,y0:160,y1:207};
+  if(["farm","ranch"].includes(scene)) return {x0:38,x1:442,y0:176,y1:210};
+  if(["main","east","west"].includes(scene)) return {x0:44,x1:436,y0:184,y1:209};
+  return {x0:50,x1:430,y0:178,y1:208};
+}
+function createLiBaiV108(){
+  const lb={scene:"wangshu",x:246,y:194,tx:246,ty:194,dir:1,walk:0,pause:1.2,sceneT:0,sceneDur:26+Math.random()*22};
+  const b=liBaiBoundsV108(lb.scene);
+  lb.x=lb.tx=(b.x0+b.x1)/2;lb.y=lb.ty=(b.y0+b.y1)/2;
+  return lb;
+}
+function ensureLiBaiV108(){ if(!home.libai) home.libai=createLiBaiV108(); return home.libai; }
+function chooseLiBaiSceneV108(lb){
+  const outdoors=PAGES.map(p=>p.id);
+  const scene=Math.random()<.75?"wangshu":outdoors[Math.floor(Math.random()*outdoors.length)];
+  const b=liBaiBoundsV108(scene);
+  lb.scene=scene;
+  lb.x=lb.tx=b.x0+Math.random()*(b.x1-b.x0);
+  lb.y=lb.ty=b.y0+Math.random()*(b.y1-b.y0);
+  lb.pause=1+Math.random()*2.5;
+  lb.sceneT=0;lb.sceneDur=24+Math.random()*28;
+}
+function updateLiBaiV108(dt){
+  const lb=ensureLiBaiV108();
+  lb.sceneT=(lb.sceneT||0)+dt;
+  if(lb.sceneT>=(lb.sceneDur||30)) chooseLiBaiSceneV108(lb);
+  if(lb.scene!==homeScene) return;
+  const b=liBaiBoundsV108(homeScene);
+  if(!b) return;
+  if(homeScene==="front"){
+    lb.y=clamp(lb.y,b.y0,b.y1);
+    const cx=frontPathX(lb.y), half=frontPathHalfWidth(lb.y)-8;
+    lb.x=clamp(lb.x,cx-half,cx+half);
+  }
+  if(Math.hypot(lb.tx-lb.x,lb.ty-lb.y)>1.3){
+    moveToward(lb,lb.tx,lb.ty,25*dt);
+    if(homeScene==="front"){
+      lb.y=clamp(lb.y,b.y0,b.y1);
+      const cx=frontPathX(lb.y), half=frontPathHalfWidth(lb.y)-8;
+      lb.x=clamp(lb.x,cx-half,cx+half);
+    }
+  }else{
+    lb.walk=0;lb.pause-=dt;
+    if(lb.pause<=0){
+      lb.ty=b.y0+Math.random()*(b.y1-b.y0);
+      if(homeScene==="front"){
+        const cx=frontPathX(lb.ty), half=frontPathHalfWidth(lb.ty)-10;
+        lb.tx=cx+(Math.random()-.5)*half*1.4;
+      }else{
+        lb.tx=b.x0+Math.random()*(b.x1-b.x0);
+      }
+      lb.pause=1.5+Math.random()*3.2;
+    }
+  }
+}
+function drawPoetBubbleV108(ctx,cx,bottom,lines,title,accent){
+  const fs=8.6, padX=10, padTop=17, lh=11.5;
+  ctx.font=`${fs}px 'Noto Sans SC'`;
+  const textW=Math.max(...lines.map(s=>ctx.measureText(s).width));
+  const w=Math.min(210,Math.ceil(textW+padX*2));
+  const h=padTop+lines.length*lh+7;
+  let x=clamp(cx-w/2,6,HOME_W-w-6);
+  let y=bottom-h;
+  y=Math.max(8,y);
+  ctx.save();
+  ctx.fillStyle="rgba(35,24,18,.22)";roundRectFill(ctx,x+2,y+3,w,h,9);
+  ctx.fillStyle="rgba(255,250,235,.97)";roundRectFill(ctx,x,y,w,h,9);
+  ctx.strokeStyle=accent||"#8a6a3e";ctx.lineWidth=1.3;roundRectStroke(ctx,x+.7,y+.7,w-1.4,h-1.4,8);
+  ctx.fillStyle=accent||"#7a4f30";ctx.font="bold 8.8px 'Noto Sans SC'";ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.fillText(title,x+9,y+9);
+  ctx.fillStyle="#33251c";ctx.font=`${fs}px 'Noto Sans SC'`;
+  lines.forEach((s,i)=>ctx.fillText(s,x+9,y+21+i*lh));
+  ctx.beginPath();ctx.moveTo(cx-5,y+h-1);ctx.lineTo(cx+5,y+h-1);ctx.lineTo(cx,y+h+6);ctx.closePath();
+  ctx.fillStyle="rgba(255,250,235,.97)";ctx.fill();
+  ctx.restore();
+}
+function drawLiBaiV108(ctx){
+  const lb=ensureLiBaiV108();
+  if(lb.scene!==homeScene||!liBaiBoundsV108(homeScene)) return;
+  const bob=lb.walk?Math.abs(Math.sin(home.time*8.5))*1.2:Math.sin(home.time*2.1)*.45;
+  ctx.fillStyle="rgba(42,28,18,.20)";ctx.beginPath();ctx.ellipse(lb.x,lb.y+2,15,4.5,0,0,7);ctx.fill();
+  drawPixelCharacterV108(ctx,getLiBaiSpriteV108(),lb.x,lb.y+bob,56,lb.dir);
+  ctx.fillStyle="rgba(45,32,22,.82)";roundRectFill(ctx,lb.x-17,lb.y-64,34,13,6);
+  ctx.fillStyle="#f8ecc9";ctx.font="bold 8px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("李白",lb.x,lb.y-57.5);ctx.textBaseline="alphabetic";
+  home.hot.push({libai:true,x:lb.x-21,y:lb.y-66,w:42,h:70});
+  if(home.libaiLine&&home.time<home.libaiLine.until){
+    drawPoetBubbleV108(ctx,lb.x,lb.y-68,home.libaiLine.lines,"李白","#9a6a25");
+  }
+}
+function talkLiBaiV108(){
+  const q=LIBAI_QUOTES_V108[Math.floor(Math.random()*LIBAI_QUOTES_V108.length)];
+  home.libaiLine={lines:q,until:home.time+6.8};
+  spawnHomeFx?.("pet");
+}
+function drawWangshuInteriorV108(ctx){
+  const t=home.time||0;
+  // 望月圆窗
+  ctx.fillStyle="#5a3a28";ctx.beginPath();ctx.arc(82,70,37,0,7);ctx.fill();
+  ctx.fillStyle="#dfe8f2";ctx.beginPath();ctx.arc(82,70,31,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(82,70,31,0,7);ctx.clip();
+  ctx.fillStyle="#f7f0c8";ctx.beginPath();ctx.arc(94,58,10,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(42,70,52,.55)";ctx.lineWidth=2;
+  for(let i=0;i<5;i++){
+    const bx=55+i*13;
+    ctx.beginPath();ctx.moveTo(bx,102);ctx.quadraticCurveTo(bx+4,82,bx-2,55);ctx.stroke();
+    ctx.strokeStyle="rgba(42,70,52,.38)";ctx.beginPath();ctx.moveTo(bx,78);ctx.lineTo(bx-8,68);ctx.moveTo(bx+1,72);ctx.lineTo(bx+9,63);ctx.stroke();
+    ctx.strokeStyle="rgba(42,70,52,.55)";
+  }
+  ctx.restore();
+  ctx.strokeStyle="#3a281c";ctx.lineWidth=3;ctx.beginPath();ctx.arc(82,70,31,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(82,39);ctx.lineTo(82,101);ctx.moveTo(51,70);ctx.lineTo(113,70);ctx.stroke();
+  // 右侧酒案、诗卷和酒壶
+  rect(ctx,337,145,82,9,"#7a4f30");rect(ctx,344,154,7,24,"#5a3520");rect(ctx,405,154,7,24,"#5a3520");
+  ctx.fillStyle="#f3e7d2";roundRectFill(ctx,350,132,34,14,3);
+  ctx.strokeStyle="#9a7a52";ctx.lineWidth=1;roundRectStroke(ctx,350,132,34,14,3);
+  ctx.fillStyle="#6b4a32";ctx.font="7px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("月下独酌",367,139);
+  ctx.fillStyle="#b98235";ctx.beginPath();ctx.arc(397,139,6,0,7);ctx.fill();ctx.fillRect(395,130,4,5);
+  // 墙上诗轴
+  rect(ctx,132,38,48,58,"#e9dcc0");rect(ctx,128,34,56,5,"#6b4226");rect(ctx,128,95,56,5,"#6b4226");
+  ctx.fillStyle="#3a2a20";ctx.font="9px 'Noto Serif SC','Noto Sans SC'";
+  ["举","杯","邀","明","月"].forEach((ch,i)=>ctx.fillText(ch,156,49+i*10));
+  ctx.textBaseline="alphabetic";
+}
+function drawChengtianRearGateV108(ctx,cx,top){
+  ctx.save();
+  ctx.fillStyle="rgba(45,32,24,.22)";roundRectFill(ctx,cx-25,top+18,50,34,4);
+  ctx.fillStyle="#e7dcc4";ctx.fillRect(cx-23,top+14,46,34);
+  ctx.fillStyle="#4a3324";ctx.fillRect(cx-13,top+25,26,23);
+  ctx.fillStyle="#2b2118";ctx.beginPath();ctx.moveTo(cx-31,top+15);ctx.lineTo(cx,top-2);ctx.lineTo(cx+31,top+15);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#171310";ctx.fillRect(cx-34,top+14,68,4);
+  ctx.fillStyle="#2b2118";roundRectFill(ctx,cx-18,top+17,36,10,2);
+  ctx.fillStyle="#e8c96e";ctx.font="bold 7px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("承天寺",cx,top+22);
+  ctx.textBaseline="alphabetic";
+  ctx.restore();
+}
+function drawNightBambooV108(ctx,x,base,h,alpha){
+  ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle="#17352d";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,base);ctx.quadraticCurveTo(x+8,base-h*.55,x-2,base-h);ctx.stroke();
+  ctx.lineWidth=1.4;
+  for(let i=0;i<7;i++){
+    const yy=base-h*(.18+i*.11), xx=x+Math.sin(i)*3;
+    ctx.beginPath();ctx.moveTo(xx,yy);ctx.lineTo(xx-15,yy-8);ctx.moveTo(xx,yy);ctx.lineTo(xx+15,yy-9);ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawChengtianInteriorV108(ctx){
+  const t=home.time||0;
+  const sky=ctx.createLinearGradient(0,0,0,136);
+  sky.addColorStop(0,"#0d1628");sky.addColorStop(.62,"#203650");sky.addColorStop(1,"#526b7a");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,HOME_W,HOME_H);
+  // 星点与满月
+  for(let i=0;i<34;i++){
+    const x=(i*67+19)%HOME_W,y=12+(i*29)%82,a=.25+.35*Math.sin(t*1.4+i);
+    ctx.fillStyle=`rgba(245,248,220,${a})`;ctx.fillRect(x,y,i%4===0?2:1,i%4===0?2:1);
+  }
+  const mg=ctx.createRadialGradient(386,34,4,386,34,34);
+  mg.addColorStop(0,"rgba(255,248,210,.95)");mg.addColorStop(.35,"rgba(255,244,190,.42)");mg.addColorStop(1,"rgba(255,244,190,0)");
+  ctx.fillStyle=mg;ctx.beginPath();ctx.arc(386,34,34,0,7);ctx.fill();
+  ctx.fillStyle="#fff4cf";ctx.beginPath();ctx.arc(386,34,15,0,7);ctx.fill();
+  // 远处寺院殿宇
+  ctx.fillStyle="#182431";ctx.fillRect(132,78,216,58);
+  ctx.fillStyle="#0e1520";ctx.beginPath();ctx.moveTo(112,80);ctx.lineTo(240,45);ctx.lineTo(368,80);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#263442";ctx.fillRect(126,80,228,7);
+  ctx.fillStyle="#d8a53c";ctx.fillRect(139,91,5,45);ctx.fillRect(336,91,5,45);
+  ctx.fillStyle="rgba(255,202,112,.34)";ctx.fillRect(218,101,44,35);
+  ctx.fillStyle="#3a281c";ctx.fillRect(226,108,28,28);
+  ctx.fillStyle="#e8c96e";ctx.font="bold 9px 'Noto Serif SC','Noto Sans SC'";ctx.textAlign="center";
+  ctx.fillText("承 天 寺",240,76);
+  // 竹柏与粉墙
+  ctx.fillStyle="rgba(210,220,214,.34)";ctx.fillRect(0,112,118,22);ctx.fillRect(362,112,118,22);
+  drawNightBambooV108(ctx,30,142,92,.72);drawNightBambooV108(ctx,54,142,76,.52);drawNightBambooV108(ctx,438,143,98,.7);drawNightBambooV108(ctx,414,143,80,.48);
+  // 中庭地面与月光积水
+  const ground=ctx.createLinearGradient(0,132,0,220);ground.addColorStop(0,"#61747a");ground.addColorStop(1,"#334650");
+  ctx.fillStyle=ground;ctx.fillRect(0,132,HOME_W,88);
+  ctx.fillStyle="rgba(220,238,240,.22)";ctx.beginPath();ctx.ellipse(246,177,178,25,0,0,7);ctx.fill();
+  ctx.strokeStyle="rgba(230,246,248,.22)";ctx.lineWidth=1;
+  for(let y=154;y<214;y+=13){ctx.beginPath();ctx.moveTo(24,y);ctx.quadraticCurveTo(240,y+8,456,y);ctx.stroke();}
+  // 竹柏影如藻荇
+  ctx.strokeStyle="rgba(13,31,30,.34)";ctx.lineWidth=2;
+  for(let i=0;i<18;i++){
+    const x=42+i*23, y=158+(i%5)*10;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+8,y+8,x-3,y+18);ctx.stroke();
+    ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x+2,y+7);ctx.lineTo(x+10,y+4);ctx.moveTo(x+1,y+12);ctx.lineTo(x-8,y+10);ctx.stroke();ctx.lineWidth=2;
+  }
+  // 苏轼与张怀民
+  const bob=Math.sin(t*1.8)*.5;
+  ctx.fillStyle="rgba(8,15,18,.30)";ctx.beginPath();ctx.ellipse(178,199,27,6,0,0,7);ctx.ellipse(294,199,25,6,0,0,7);ctx.fill();
+  drawPixelCharacterV108(ctx,getSushiSpriteV108(),178,198+bob,72,1);
+  drawPixelCharacterV108(ctx,getHuaiminSpriteV108(),294,198-bob*.4,68,-1);
+  ctx.fillStyle="rgba(12,18,24,.72)";roundRectFill(ctx,158,126,40,14,6);
+  ctx.fillStyle="#f4e7c8";ctx.font="bold 8px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("苏轼",178,133);
+  ctx.fillStyle="rgba(12,18,24,.72)";roundRectFill(ctx,270,130,48,14,6);
+  ctx.fillStyle="#f4e7c8";ctx.fillText("张怀民",294,137);ctx.textBaseline="alphabetic";
+  home.hot.push({chengtianPoet:"su",x:145,y:126,w:66,h:76});
+  home.hot.push({chengtianPoet:"huaimin",x:263,y:130,w:64,h:72});
+  ctx.fillStyle="rgba(8,14,22,.58)";roundRectFill(ctx,132,204,216,13,6);
+  ctx.fillStyle="rgba(244,238,214,.86)";ctx.font="7.6px 'Noto Sans SC'";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("点击苏轼或张怀民，听《记承天寺夜游》",240,210.5);ctx.textBaseline="alphabetic";
+  if(home.chengtianLineV108&&home.time<home.chengtianLineV108.until){
+    const d=home.chengtianLineV108;
+    drawPoetBubbleV108(ctx,240,124,d.lines,d.who,d.who==="张怀民"?"#7a6044":"#7a4f30");
+  }
+}
+function talkChengtianV108(who){
+  const idx=home.chengtianIdxV108||0;
+  const item=CHENGTIAN_DIALOG_V108[idx%CHENGTIAN_DIALOG_V108.length];
+  home.chengtianIdxV108=idx+1;
+  home.chengtianLineV108={who:item.who,lines:item.lines,until:home.time+8.5};
+  spawnHomeFx?.("pet");
+}
+
 function drawHome(){
   const cv=$("yardCanvas"); if(!cv) return;
   const ctx=cv.getContext("2d");
@@ -7672,6 +8062,7 @@ function drawHome(){
   drawScene(ctx);
   drawLuXun(ctx);
   drawRuntuWithLuXunV90(ctx);
+  drawLiBaiV108(ctx);
   if(homeScene==="melon") drawRuntuUserBubbleV102(ctx,410,130);
   if(home.sleeping){
     ctx.fillStyle="rgba(20,28,54,0.55)"; ctx.fillRect(0,camY,cv.width,cv.height);
@@ -9922,6 +10313,8 @@ function startSleep(){
 }
 function activateHomeHot(h,pt){
   if(h.luxun){ openLuXunDialog(); return; }
+  if(h.libai){ talkLiBaiV108(); return; }
+  if(h.chengtianPoet){ talkChengtianV108(h.chengtianPoet); return; }
   if(h.runtuCompanion){ openRuntuDialogV90(); return; }
   if(h.runtuMelon){ talkRuntuToUserV102(); return; }
   if(h.goPage){ enterScene(h.goPage); return; }
@@ -10071,6 +10464,7 @@ function buildHomeMapPlaces(){
     {room:"bedroom",page:"east",name:"东厢房",rect:{x:185,y:153,w:62,h:40}},
     {room:"kitchen",page:"east",name:"膳房",rect:{x:253,y:157,w:54,h:36}},
     {page:"main",name:"后院",rect:{x:20,y:226,w:300,h:76}},
+    {room:"chengtian",page:"main",name:"承天寺",rect:{x:28,y:232,w:58,h:34}},
     {room:"hall",page:"main",name:"正殿",rect:{x:105,y:246,w:130,h:45}},
     {treehouse:true,page:"main",name:"树屋",rect:{x:220,y:232,w:62,h:44}},
     {page:"front",name:"前院长廊",rect:{x:20,y:314,w:300,h:382}},
@@ -10329,6 +10723,7 @@ const HOME_MAP_SPOTS={
   "东厢房":[78,28],
   "膳房":[87,39],
   "后院":[58,12],
+  "承天寺":[15,31],
   "正殿":[58,20],
   "树屋":[42,33],
   "内院":[58,30],
@@ -10340,6 +10735,7 @@ const HOME_MAP_SHORT_LABELS={
   "meo农场":"meo农场",
   "三味书屋":"三味书屋",
   "百草园":"百草园",
+  "承天寺":"承天寺",
   "东厢房":"厢房",
   "树屋":"树屋",
   "前院长廊":"南门长廊"
